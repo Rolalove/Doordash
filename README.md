@@ -1,2 +1,5 @@
 # Doordash
 Official repository for Team Doordash – QAC October 2025 Hackathon
+
+## Team Members
+- Mubaraq — Frontend
