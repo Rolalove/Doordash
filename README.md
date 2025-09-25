@@ -8,3 +8,5 @@ Official repository for Team Doordash – QAC October 2025 Hackathon
 - Olamide — Frontend
 - Oluwashinaayomi-Backend
 - Kofoworola Shonuyi - Frontend
+- Oluwashinaayomi-Backend 
+- success - Backend
