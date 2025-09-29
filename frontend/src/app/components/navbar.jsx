@@ -8,7 +8,7 @@ const Navbar = () => {
       <nav className="bg-white p-4 text-black">
         <div className="flex items-center justify-between px-10">
           <Image
-            src="/automate-logo.png"
+            src="/img/automate-logo.png"
             alt="automate logo"
             width={150}
             height={150}
