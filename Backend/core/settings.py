@@ -42,11 +42,6 @@ INSTALLED_APPS = [
     'apps.cars',
 ]
 
-REST_FRAMEWORK = {
-    "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
-    "DEFAULT_PAGINATION_CLASS": "cars.pagination.CarResultsPagination",
-    "PAGE_SIZE": 12,
- }
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
