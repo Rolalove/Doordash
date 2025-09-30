@@ -9,7 +9,11 @@ export default function Hero() {
         {/* Left content */}
         <div className="text-white space-y-6">
           <div className="flex items-center space-x-2 text-sm text-gray-200">
-            <img src="location.svg" alt="location icon" className="inline" />
+            <img
+              src="/icons/location.svg"
+              alt="location icon"
+              className="inline"
+            />
             <span>Los Angeles, CA</span>
             <button className="underline cursor-pointer">Change city</button>
           </div>
@@ -43,7 +47,7 @@ export default function Hero() {
               </span>
             </div>
             <p className="flex gap-1 items-center text-[#FF8904] font-semibold">
-              <img src="star.svg" alt="star icon" /> 4.95
+              <img src="/icons/star.svg" alt="star icon" /> 4.95
               <span className="ml-2 text-gray-400 text-sm font-normal">
                 Trusted by 1000+ customers.
               </span>
