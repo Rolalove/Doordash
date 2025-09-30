@@ -7,12 +7,7 @@ const Navbar = () => {
     <>
       <nav className="bg-white p-4 text-black">
         <div className="flex items-center justify-between px-10">
-          <Image
-            src="/img/automate-logo.png"
-            alt="automate logo"
-            width={150}
-            height={150}
-          />
+          <img src="/img/automate-logo.png" alt="automate logo" />
           <div className="flex gap-10">
             <Link href="fleet">Fleet</Link>
             <Link href="reservations">Reservations</Link>
@@ -20,9 +15,9 @@ const Navbar = () => {
             <Link href="contact">Contact</Link>
           </div>
           <div className="flex gap-5 items-center">
-            <img src="phone.svg" alt="phone" />
+            <img src="/icons/phone.svg" alt="phone" />
             <span>(555) 123-4567</span>
-            <img src="profile-icon.svg" alt="profile icon" />
+            <img src="/icons/profile-icon.svg" alt="profile icon" />
             <button className="border px-4 py-1 rounded-md cursor-pointer">
               Login
             </button>

@@ -42,8 +42,8 @@ export default function Hero() {
                 TC
               </span>
             </div>
-            <p className="flex items-center text-yellow-400 font-semibold">
-              ⭐⭐⭐⭐⭐ 4.95
+            <p className="flex gap-1 items-center text-[#FF8904] font-semibold">
+              <img src="star.svg" alt="star icon" /> 4.95
               <span className="ml-2 text-gray-400 text-sm font-normal">
                 Trusted by 1000+ customers.
               </span>
@@ -53,16 +53,29 @@ export default function Hero() {
 
         {/* Right content: form */}
         <div className="bg-gray-100 rounded-2xl shadow-lg p-6 space-y-4 max-w-md w-full text-black">
-          <input
-            type="text"
-            placeholder="Pickup location"
-            className="w-full rounded-lg p-3 text-sm outline-gray-400 bg-white"
-          />
-          <input
-            type="text"
-            placeholder="Dropoff location"
-            className="w-full rounded-lg p-3 text-sm outline-gray-400 bg-white"
-          />
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black">
+              ●
+            </span>
+            <input
+              type="text"
+              placeholder="Pickup location"
+              className="w-full pl-8 pr-3 py-3 rounded-lg focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+            />
+          </div>
+          {/* Dropoff Location */}
+          <div className="relative mt-3">
+            <img
+              src="/icons/Icon.svg"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-black"
+            />
+
+            <input
+              type="text"
+              placeholder="Dropoff location"
+              className="w-full pl-8 pr-3 py-3 rounded-lg focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+            />
+          </div>
 
           {/* Date and Time */}
           <div className="grid grid-cols-2 gap-4 text-black">
@@ -73,7 +86,7 @@ export default function Hero() {
               <input
                 type="date"
                 name="date"
-                className="w-full rounded-lg p-3 text-sm bg-white"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
               />
             </div>
             <div className="flex flex-col">
@@ -83,7 +96,7 @@ export default function Hero() {
               <input
                 type="time"
                 name="time"
-                className="w-full rounded-lg p-3 text-sm bg-white"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
               />
             </div>
           </div>
