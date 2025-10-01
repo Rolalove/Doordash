@@ -5,7 +5,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-black/50"></div>
 
       {/* Content */}
-      <div className="relative container mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+      <div className="relative container mx-auto px-6 py-5 flex flex-col gap-10 md:flex-row md:justify-between items-center">
         {/* Left content */}
         <div className="text-white space-y-6">
           <div className="flex items-center space-x-2 text-sm text-gray-200">
@@ -18,8 +18,8 @@ export default function Hero() {
             <button className="underline cursor-pointer">Change city</button>
           </div>
 
-          <h1 className="text-5xl font-bold leading-tight">
-            Your Perfect Ride <br /> Awaits
+          <h1 className="text-5xl font-bold leading-tight md:w-md">
+            Your Perfect Ride Awaits
           </h1>
 
           <p className="text-lg text-gray-200 max-w-xl">
@@ -28,7 +28,7 @@ export default function Hero() {
           </p>
 
           {/* Reviews with Example avatars */}
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-col items-start gap-3 md:flex-row md:items-center">
             <div className="flex -space-x-2">
               <span className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-xs border border-white font-bold text-white">
                 JD
