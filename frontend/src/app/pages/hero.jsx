@@ -1,3 +1,4 @@
+import { FaMapMarkerAlt } from "react-icons/fa";
 export default function Hero() {
   return (
     <section className="relative bg-[url('/img/hero-img.jpg')] bg-cover bg-center bg-no-repeat min-h-[600px] flex items-center">
@@ -58,27 +59,47 @@ export default function Hero() {
         {/* Right content: form */}
         <div className="bg-gray-100 rounded-2xl shadow-lg p-6 space-y-4 max-w-md w-full text-black">
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#717182]">
               ●
             </span>
-            <input
-              type="text"
-              placeholder="Pickup location"
-              className="w-full pl-8 pr-3 py-3 rounded-lg focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
-            />
+
+            <select
+              name="car-type"
+              id="car-type"
+              defaultValue="Select car type e.g SUV"
+              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+            >
+              <option disabled={true} className="text-gray-400">
+                Select car type e.g SUV
+              </option>
+              <option value="">1</option>
+              <option value="">2</option>
+              <option value="">3</option>
+              <option value="">4</option>
+            </select>
           </div>
-          {/* Dropoff Location */}
+          {/* Pickup Location */}
           <div className="relative mt-3">
-            <img
-              src="/icons/Icon.svg"
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-black"
+            <FaMapMarkerAlt
+              className="absolute left-3 top-1/2 -translate-y-1/2"
+              size={12}
+              color="#717182"
             />
 
-            <input
-              type="text"
-              placeholder="Dropoff location"
-              className="w-full pl-8 pr-3 py-3 rounded-lg focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
-            />
+            <select
+              name="pickup-location"
+              id="pickup"
+              defaultValue="Pickup Location"
+              className="w-full pl-8 pr-3 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+            >
+              <option disabled={true} className="text-gray-400">
+                Pickup Location
+              </option>
+              <option value="">1</option>
+              <option value="">2</option>
+              <option value="">3</option>
+              <option value="">4</option>
+            </select>
           </div>
 
           {/* Date and Time */}
