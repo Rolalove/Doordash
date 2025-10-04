@@ -1,6 +1,7 @@
 from django.urls import path, include
 
 urlpatterns = [
-    path("v1/", include("apps.cars.urls")),  
+    path('cars/', include('apps.cars.urls')),  # Changed from 'cars.urls' to 'apps.cars.urls'
+    # path('users/', include('apps.users.urls')),  # Future
+    # path('reservations/', include('apps.reservations.urls')),  # Future
 ]
-
