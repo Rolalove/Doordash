@@ -28,7 +28,7 @@ export default function Hero() {
       <div className="absolute inset-0 bg-black/50"></div>
 
       {/* Content */}
-      <div className="relative container mx-auto px-6 py-5 flex flex-col gap-10 md:flex-row md:justify-between items-center">
+      <div className="relative container mx-auto px-6 py-5 flex flex-col gap-10 lg:flex-row lg:justify-between items-center">
         {/* Left content */}
         <div className="text-white space-y-6">
           <div className="flex items-center space-x-2 text-sm text-gray-200">
@@ -78,7 +78,7 @@ export default function Hero() {
         </div>
 
         {/* Right content: form */}
-        <div className="bg-gray-100 rounded-2xl shadow-lg p-6 space-y-4 max-w-md w-full text-black">
+        <div className="bg-gray-100 rounded-2xl shadow-lg p-6 space-y-4 w-full max-w-md text-black">
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#717182]">
               ●
