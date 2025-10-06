@@ -134,7 +134,7 @@ export default function Hero() {
               <input
                 type="date"
                 name="date"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
               />
             </div>
             <div className="flex flex-col">
@@ -144,14 +144,14 @@ export default function Hero() {
               <input
                 type="time"
                 name="time"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
               />
             </div>
           </div>
 
           {/* Button */}
           <button className="w-full bg-black text-white rounded-lg py-3 font-light cursor-pointer">
-            See prices
+            See Cars
           </button>
           <p className="text-sm text-center text-blue-600 mt-2">
             Log in to see your recent activity

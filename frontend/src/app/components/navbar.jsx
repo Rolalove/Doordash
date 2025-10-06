@@ -117,7 +117,7 @@ const Navbar = () => {
           </div>
           <div className="flex gap-5 items-center">
             <img src="/icons/phone.svg" alt="phone" />
-            <span>+234 123 456 789</span>
+            <span>+234 802 803 4447</span>
             <img src="/icons/profile-icon.svg" alt="profile icon" />
             <button className="border px-4 py-1 rounded-md cursor-pointer">
               Login
