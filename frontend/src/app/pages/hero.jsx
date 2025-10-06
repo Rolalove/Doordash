@@ -1,5 +1,27 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
 export default function Hero() {
+  const pickup_location = [
+    "Eti-Osa",
+    "Yaba",
+    "Oshodi/Isolo",
+    "Lagos Island",
+    "Ojo",
+    "Ikeja",
+    "Surulere",
+    "Epe",
+    "Ibeju Lekki",
+    "Ikorodu",
+  ];
+  const car_type = [
+    "Sedan",
+    "SUV",
+    "Sports",
+    "Compact",
+    "Electric",
+    "Convertible",
+  ];
+  console.log(pickup_location.map((i) => console.log(i)));
+
   return (
     <section className="relative bg-[url('/img/hero-img.jpg')] bg-cover bg-center bg-no-repeat min-h-[600px] flex items-center">
       {/* Overlay */}
@@ -15,8 +37,7 @@ export default function Hero() {
               alt="location icon"
               className="inline"
             />
-            <span>Los Angeles, CA</span>
-            <button className="underline cursor-pointer">Change city</button>
+            <span>Lagos, NG</span>
           </div>
 
           <h1 className="text-5xl font-bold leading-tight md:w-md">
@@ -72,10 +93,11 @@ export default function Hero() {
               <option disabled={true} className="text-gray-400">
                 Select car type e.g SUV
               </option>
-              <option value="">1</option>
-              <option value="">2</option>
-              <option value="">3</option>
-              <option value="">4</option>
+              {car_type.map((car) => (
+                <option key={car} value={car}>
+                  {car}
+                </option>
+              ))}
             </select>
           </div>
           {/* Pickup Location */}
@@ -95,10 +117,11 @@ export default function Hero() {
               <option disabled={true} className="text-gray-400">
                 Pickup Location
               </option>
-              <option value="">1</option>
-              <option value="">2</option>
-              <option value="">3</option>
-              <option value="">4</option>
+              {pickup_location.map((location) => (
+                <option key={location} value={location}>
+                  {location}
+                </option>
+              ))}
             </select>
           </div>
 
