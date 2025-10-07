@@ -1,5 +1,6 @@
 import { Urbanist, Bruno_Ace_SC } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
 
 const urbanist = Urbanist({
   variable: "--font-urbanist",
@@ -9,7 +10,7 @@ const urbanist = Urbanist({
 
 const bruno = Bruno_Ace_SC({
   variable: "--font-bruno",
-  weight: "400", 
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -22,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${urbanist.variable} ${bruno.variable} antialiased`}>
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
