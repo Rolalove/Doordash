@@ -30,7 +30,7 @@ export default function Footer() {
             <a href="https://www.instagram.com/auto_mate20/" aria-label="Instagram">
               <FaInstagram />
             </a>
-            <a href="#" aria-label="X (Twitter)">
+            <a href="https://x.com/Automate373" aria-label="X (Twitter)">
               <FaXTwitter />
             </a>
             <a href="https://www.linkedin.com/company/109412015/admin/feed/following/" aria-label="LinkedIn">
