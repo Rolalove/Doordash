@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
-import { FaQuestionCircle } from "react-icons/fa";
+import { FaGlobe, FaQuestionCircle, FaUserFriends } from "react-icons/fa";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
@@ -11,7 +11,6 @@ const Navbar = () => {
     { name: "Fleet", href: "fleet" },
     { name: "Reservations", href: "reservations" },
     { name: "About", href: "about" },
-    { name: "Contact", href: "contact" },
   ];
 
   return (
@@ -81,25 +80,36 @@ const Navbar = () => {
             <Link
               key={index}
               href={link.href}
-              className="block text-gray-800 text-sm transition-colors"
+              className="block text-gray-800 text-[15px] transition-colors"
             >
               {link.name}
             </Link>
           ))}
         </div>
-        <hr className="bg-black/10 my-7" />
+        <hr className="text-black/10 w-[15rem] mx-auto my-7" />
 
         {/* Footer */}
-        <div className=" px-4 flex items-center gap-2 text-gray-700 text-sm">
-          <Image
-            src="icons/question.svg"
-            alt="question"
-            width={20}
-            height={20}
-          />
-          <span>Help</span>
+        <div className="text-[#717182]">
+          <div className=" px-4 flex items-center gap-2 text-[15px] mb-5">
+            <Image
+              src="icons/question.svg"
+              alt="question"
+              width={20}
+              height={20}
+            />
+            <span>Help</span>
+          </div>
+          <div className=" px-4 flex items-center gap-2 text-[15px] mb-5">
+            <FaGlobe />
+            <span>English</span>
+          </div>
+          <div className=" px-4 flex items-center gap-2 text-[15px]">
+            <FaUserFriends />
+            <span>Refer a friend</span>
+          </div>
         </div>
       </aside>
+
       {/* DESKTOP NAV */}
       <nav className="hidden lg:block sticky top-0 z-50 bg-white p-4 text-black">
         <div className="flex items-center justify-between px-10">
