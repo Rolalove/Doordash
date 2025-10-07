@@ -7,7 +7,6 @@ import Footer from "./components/Footer";
 import { AvailableCars } from "@/components/carlisting/AvailableCars";
 
 export default function Page() {
-  const [open, setOpen] = useState(false);
   return (
     <main>
       <Navbar />
