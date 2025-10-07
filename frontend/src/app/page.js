@@ -1,9 +1,18 @@
-import CompleteReservation from "./components/CompleteReservation";
+"use client";
+import { useState } from "react";
+import Navbar from "./components/navbar";
+import Hero from "./pages/hero";
+import FAQ from "./components/FAQ";
+import Footer from "./components/Footer";
 
-export default function Home() {
+export default function Page() {
+  const [open, setOpen] = useState(false);
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <CompleteReservation />
-    </div>
+    <main>
+      <Navbar />
+      <Hero />
+      <FAQ />
+      <Footer />
+    </main>
   );
 }
