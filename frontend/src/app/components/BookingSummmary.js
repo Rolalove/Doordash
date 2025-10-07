@@ -17,20 +17,17 @@ const BookingSummary = ({ onClose }) => {
             </svg>
           </button>
         </div>
-
         
         <div className="p-6 space-y-6">
           
           <div>
             <h3 className="text-sm font-medium text-gray-900 mb-4">Reservation Details</h3>
-            
-            
+               
             <div className="mb-6 pb-6 border-b border-gray-200">
               <p className="text-xs text-gray-500 mb-1">Vehicle</p>
               <p className="text-sm text-gray-900">Mercedes GLC</p>
             </div>
-
-            
+  
             <div className="grid grid-cols-2 gap-6 mb-6">
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
@@ -58,7 +55,6 @@ const BookingSummary = ({ onClose }) => {
               </div>
             </div>
 
-            
             <div className="grid grid-cols-2 gap-6 pb-6 border-b border-gray-200">
               <div>
                 <div className="flex items-center gap-1.5 mb-2">
@@ -81,16 +77,14 @@ const BookingSummary = ({ onClose }) => {
                 <p className="text-sm text-gray-900">00:00</p>
               </div>
             </div>
-
            
             <div className="mt-6">
               <p className="text-xs text-gray-500 mb-1">Customer</p>
-              <p className="text-sm text-gray-900">John Doe</p>
-              <p className="text-sm text-gray-600">john@gmail.com</p>
+              <p className="text-sm text-gray-900">Santa Cruz</p>
+              <p className="text-sm text-gray-600">Santa@gmail.com</p>
             </div>
           </div>
 
-          
           <div className="bg-gray-50 rounded-lg p-4 space-y-2">
             <h3 className="text-sm font-medium text-gray-700 mb-3">Price Summary</h3>
             
@@ -111,7 +105,6 @@ const BookingSummary = ({ onClose }) => {
               </div>
             </div>
           </div>
-
           
           <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
             <h4 className="text-sm font-semibold text-orange-900 mb-2">Booking as a Guest</h4>
@@ -119,7 +112,6 @@ const BookingSummary = ({ onClose }) => {
               Please note: Account holders have priority and may override guest bookings up to 48 hours before pickup. Create an account to secure your reservation and unlock member benefits.
             </p>
           </div>
-
           
           <div className="flex items-start gap-3">
             <input 
@@ -131,7 +123,6 @@ const BookingSummary = ({ onClose }) => {
               I have read and agree to the rental terms and conditions
             </label>
           </div>
-
           
           <div className="space-y-3">
             <button className="w-[100%] bg-gray-800 hover:bg-gray-900 text-white font-medium py-3 rounded-lg transition-colors">
