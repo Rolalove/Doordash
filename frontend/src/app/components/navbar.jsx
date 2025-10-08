@@ -3,9 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import { FaQuestionCircle } from "react-icons/fa";
+import Login from "../login/page";
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [openLogin, setOpenLogin] = useState(false);
 
   const navLinks = [
     { name: "Fleet", href: "fleet" },
@@ -70,9 +72,11 @@ const Navbar = () => {
             Create an account to secure your reservation and unlock member
             benefits
           </p>
-          <button className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700">
-            Log in
-          </button>
+          {/* login logic  mobile*/}
+          <button className="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium  rounded-md hover:bg-blue-700 transition-colors" >
+         Login
+      </button>
+      
         </div>
 
         {/* Navigation Links */}
@@ -119,9 +123,18 @@ const Navbar = () => {
             <img src="/icons/phone.svg" alt="phone" />
             <span>+234 123 456 789</span>
             <img src="/icons/profile-icon.svg" alt="profile icon" />
-            <button className="border px-4 py-1 rounded-md cursor-pointer">
-              Login
-            </button>
+            {/* login logic desktop*/}
+             
+          <div>
+      {openLogin && <Login onClose={() => setOpenLogin(false)} className='' />}
+      <button
+        onClick={() => setOpenLogin(true)}
+        className="w-full px-4 py-2 bg-blue-600 text-white text-sm font-medium  rounded-md hover:bg-blue-700 transition-colors"
+      >
+         Login
+      </button>
+    </div>
+         
             <button className="px-4 py-2 rounded-md bg-black text-white cursor-pointer">
               Sign Up
             </button>
