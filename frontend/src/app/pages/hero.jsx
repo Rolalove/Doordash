@@ -1,4 +1,5 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
+import { Select } from "@headlessui/react";
 export default function Hero() {
   const pickup_location = [
     "Eti-Osa",
@@ -20,7 +21,6 @@ export default function Hero() {
     "Electric",
     "Convertible",
   ];
-  console.log(pickup_location.map((i) => console.log(i)));
 
   return (
     <section className="relative bg-[url('/img/hero-img.jpg')] bg-cover bg-center bg-no-repeat min-h-[600px] flex items-center">
@@ -83,10 +83,9 @@ export default function Hero() {
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#717182]">
               ●
             </span>
-
-            <select
+            <Select
               name="car-type"
-              id="car-type"
+              aria-label="Project status"
               defaultValue="Select car type e.g SUV"
               className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
             >
@@ -98,21 +97,20 @@ export default function Hero() {
                   {car}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-          {/* Pickup Location */}
           <div className="relative mt-3">
             <FaMapMarkerAlt
               className="absolute left-3 top-1/2 -translate-y-1/2"
               size={12}
               color="#717182"
             />
-
-            <select
+            <Select
               name="pickup-location"
               id="pickup"
               defaultValue="Pickup Location"
-              className="w-full pl-8 pr-3 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+              aria-label="Pickup Location"
+              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
             >
               <option disabled={true} className="text-gray-400">
                 Pickup Location
@@ -122,9 +120,8 @@ export default function Hero() {
                   {location}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
-
           {/* Date and Time */}
           <div className="grid grid-cols-2 gap-4 text-black">
             <div className="flex flex-col">
@@ -134,7 +131,7 @@ export default function Hero() {
               <input
                 type="date"
                 name="date"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
               />
             </div>
             <div className="flex flex-col">
@@ -144,14 +141,13 @@ export default function Hero() {
               <input
                 type="time"
                 name="time"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB]"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
               />
             </div>
           </div>
-
           {/* Button */}
           <button className="w-full bg-black text-white rounded-lg py-3 font-light cursor-pointer">
-            See prices
+            See Cars
           </button>
           <p className="text-sm text-center text-blue-600 mt-2">
             Log in to see your recent activity

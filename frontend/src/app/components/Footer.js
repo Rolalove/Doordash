@@ -24,16 +24,25 @@ export default function Footer() {
             of the road with our diverse fleet of vehicles.
           </p>
           <div className={styles.socials}>
-            <a href="https://web.facebook.com/profile.php?id=61581763557333" aria-label="Facebook">
+            <a
+              href="https://web.facebook.com/profile.php?id=61581763557333"
+              aria-label="Facebook"
+            >
               <FaFacebookF />
             </a>
-            <a href="https://www.instagram.com/auto_mate20/" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/auto_mate20/"
+              aria-label="Instagram"
+            >
               <FaInstagram />
             </a>
             <a href="#" aria-label="X (Twitter)">
               <FaXTwitter />
             </a>
-            <a href="https://www.linkedin.com/company/109412015/admin/feed/following/" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/company/109412015/admin/feed/following/"
+              aria-label="LinkedIn"
+            >
               <FaLinkedinIn />
             </a>
           </div>
@@ -63,10 +72,10 @@ export default function Footer() {
           <div>
             <h3>Contact</h3>
             <ul>
-              <li>(555) 123-4567</li>
-              <li>info@automate.com</li>
-              <li>123 Business Avenue</li>
-              <li>Downtown, NY 10001</li>
+              <li>+234 802 803 4447</li>
+              <li>automate373@gmail.com</li>
+              <li>9 Bode Thomas Street</li>
+              <li>Surulere, Lagos</li>
             </ul>
           </div>
         </div>
