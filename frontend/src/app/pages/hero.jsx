@@ -21,7 +21,6 @@ export default function Hero() {
     "Electric",
     "Convertible",
   ];
-  console.log(pickup_location.map((i) => console.log(i)));
 
   return (
     <section className="relative bg-[url('/img/hero-img.jpg')] bg-cover bg-center bg-no-repeat min-h-[600px] flex items-center">
