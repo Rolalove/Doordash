@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { FaStar } from "react-icons/fa";
 import { CarTag } from "../CarTag";
 import CarGallery from "../CarGallery";
+import { TabList } from "../TabList";
 const fakeCars = [
   {
     id: 1,
@@ -156,13 +157,17 @@ export default function CarDetails({ id }) {
           </div>
         </div>
         <CarGallery images={car.carImages} />
-
-        <CarTag
-          seat={car.carSeat}
-          transmission={car.setting}
-          flexFuel={car.flexFuel}
-          location={car.location}
-        />
+        <div className="mt-4 mb-4">
+          <CarTag
+            seat={car.carSeat}
+            transmission={car.setting}
+            flexFuel={car.flexFuel}
+            location={car.location}
+          />
+        </div>
+        <div>
+          <TabList />
+        </div>
       </div>
     </div>
   );

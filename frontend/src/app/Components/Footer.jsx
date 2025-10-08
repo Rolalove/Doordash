@@ -9,15 +9,16 @@ export default function Footer() {
       <div className={styles.topSection}>
         {/* Brand Section */}
         <div className={styles.brand}>
-          <div className={styles.logoContainer}>
+          <div
+            className="relative w-full h-8 mb-3
+          "
+          >
             <Image
-              src="/logo.png"
+              src="/img/automate-logo2.png"
               alt="AutoMate Logo"
-              width={50}
-              height={50}
-              className={styles.logo}
+              quality={100}
+              fill
             />
-            <h2 className={styles.brandName}>AutoMate</h2>
           </div>
           <p className={styles.brandDescription}>
             Your trusted partner for premium car rentals. Experience the freedom

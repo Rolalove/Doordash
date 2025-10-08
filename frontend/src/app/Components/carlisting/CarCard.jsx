@@ -43,7 +43,7 @@ export const CarCard = ({
         <div className="flex gap-4 mb-3">
           <div className="flex gap-1 items-center">
             <GoPeople fill="#717182" size={16} />
-            <p className="text-[#717182] font-normal text-sm ">{carSeat}</p>
+            <p className="text-[#717182] font-normal text-sm ">{carSeat} </p>
           </div>
           <div className="flex gap-1 items-center">
             <PiGasPump fill="#717182" size={16} />

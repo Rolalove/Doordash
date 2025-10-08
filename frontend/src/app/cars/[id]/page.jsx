@@ -1,4 +1,4 @@
-import CarDetails from "@/components/carlisting/CarDetails";
+import CarDetails from "@/app/Components/carlisting/CarDetails";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import React from "react";
 
