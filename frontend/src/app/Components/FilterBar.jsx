@@ -125,12 +125,12 @@ export const FilterBar = ({
               onChange={handlePriceRangeChange}
               className="w-full accent-[#030213]"
             />
-            <div className="flex justify-between  text-sm text-gray-600 mt-2">
-              <span>
-                <TbCurrencyNaira size={24} />0
+            <div className="flex justify-between  text-sm text-gray-600 mt-1">
+              <span className="flex ">
+                <TbCurrencyNaira size={18} />0
               </span>
-              <span>
-                <TbCurrencyNaira size={24} />
+              <span className="flex">
+                <TbCurrencyNaira size={18} />
                 {filters.price_per_day[1]}
               </span>
             </div>
