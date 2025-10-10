@@ -1,5 +1,6 @@
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { Select } from "@headlessui/react";
+import Image from "next/image";
 export default function Hero() {
   const pickup_location = [
     "Eti-Osa",
@@ -44,30 +45,19 @@ export default function Hero() {
             Your Perfect Ride Awaits
           </h1>
 
-          <p className="text-lg text-gray-200 max-w-xl">
+          <p className="text-lg text-gray-200 max-w-lg">
             Find your AutoMate with our seamless car rental experience. From
             compact cars to luxury SUVs.
           </p>
 
           {/* Reviews with Example avatars */}
           <div className="flex flex-col items-start gap-3 md:flex-row md:items-center">
-            <div className="flex -space-x-2">
-              <span className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-xs border border-white font-bold text-white">
-                JD
-              </span>
-              <span className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-xs border border-white font-bold text-white">
-                SA
-              </span>
-              <span className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center text-xs border border-white font-bold text-white">
-                MK
-              </span>
-              <span className="w-8 h-8 rounded-full bg-pink-500 flex items-center justify-center text-xs border border-white font-bold text-white">
-                LR
-              </span>
-              <span className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-xs border border-white font-bold text-white">
-                TC
-              </span>
-            </div>
+            <Image
+              src="/img/Avatar Stack.png"
+              width={110}
+              height={110}
+              alt="reviews"
+            />
             <p className="flex gap-1 items-center text-[#FF8904] font-semibold">
               <img src="/icons/star.svg" alt="star icon" /> 4.95
               <span className="ml-2 text-gray-400 text-sm font-normal">
