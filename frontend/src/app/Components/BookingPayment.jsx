@@ -1,34 +1,41 @@
 "use client";
-import React from 'react';
+import React from "react";
 
 const BookingPayment = () => {
+  const handleBooking = () => {};
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-sm">
-        
+    <div className="border border-[#E5E5E5] rounded-xl flex items-center justify-center">
+      <div className="   w-full max-w-sm">
         <div className="p-6 pb-4">
           <div className="flex items-baseline gap-1">
             <span className="text-3xl font-bold text-gray-900">$95</span>
             <span className="text-gray-400 text-sm">/day</span>
           </div>
         </div>
-    
+
         <div className="px-6 pb-6 space-y-4">
-          
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Pickup Location
             </label>
             <div className="relative">
-              <svg 
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" 
-                fill="none" 
-                stroke="currentColor" 
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
                 strokeWidth="2"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
               </svg>
               <input
                 type="text"
@@ -44,10 +51,10 @@ const BookingPayment = () => {
                 Pickup Date
               </label>
               <div className="relative">
-                <svg 
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" 
-                  fill="none" 
-                  stroke="currentColor" 
+                <svg
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
@@ -68,10 +75,10 @@ const BookingPayment = () => {
                 Return Date
               </label>
               <div className="relative">
-                <svg 
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" 
-                  fill="none" 
-                  stroke="currentColor" 
+                <svg
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
                 >
@@ -94,10 +101,10 @@ const BookingPayment = () => {
               Pickup Time
             </label>
             <div className="relative">
-              <svg 
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" 
-                fill="none" 
-                stroke="currentColor" 
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
                 viewBox="0 0 24 24"
                 strokeWidth="2"
               >
@@ -128,7 +135,10 @@ const BookingPayment = () => {
           </div>
 
           <div className="space-y-2 pt-2">
-            <button className="w-full bg-gray-900 hover:bg-black text-white font-medium py-3.5 rounded-lg transition-colors text-sm">
+            <button
+              onClick={handleBooking}
+              className="w-full bg-gray-900 hover:bg-black text-white font-medium py-3.5 rounded-lg transition-colors text-sm"
+            >
               Book Now
             </button>
             <p className="text-center text-xs text-gray-400">

@@ -12,28 +12,28 @@
 
 .topSection {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr; 
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 2rem;
-  border-bottom: 1px solid #2E2E2E;
+  border-bottom: 1px solid #2e2e2e;
   padding-bottom: 1rem;
   margin-bottom: 1rem;
 }
 
-.logoContainer {
+/* .logoContainer {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
+} */
 
-.logo {
+/* .logo {
   width: 32px;
   height: 32px;
   object-fit: contain;
-}
+} */
 
 .brandName {
-  font-size: 1.5rem;      
-  font-weight: 700;       
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 
 .brand {
@@ -50,7 +50,7 @@
 .brand p {
   line-height: 1.5;
   font-size: 1rem;
-  color: #C0C0C0;
+  color: #c0c0c0;
 }
 
 .socials {
@@ -98,7 +98,7 @@
 
 .links li {
   font-size: 1rem;
-  color: #C0C0C0;
+  color: #c0c0c0;
   cursor: pointer;
   transition: color 0.3s;
 }
@@ -130,7 +130,7 @@
   transition: color 0.3s;
 }
 
- /* FOOTER RESPONSIVENESS */
+/* FOOTER RESPONSIVENESS */
 @media (max-width: 760px) {
   .topSection {
     grid-template-columns: 1fr;
