@@ -5,715 +5,34 @@ import { useState } from "react";
 import { FilterBar } from "../FilterBar";
 import { CarCard } from "./CarCard";
 import { Pagination } from "./Pagination";
-
-const fetchCars = async () => {
-  return new Promise((resolve) =>
-    setTimeout(() => {
-      resolve([
-        {
-          id: 1,
-          name: "Toyota Camry",
-          rating: 4.8,
-          brand: "Toyota",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "New York, NY",
-          pricePerDay: 50,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 2,
-          name: "Honda Accord",
-          rating: 4.7,
-          brand: "Honda",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Los Angeles, CA",
-          pricePerDay: 55,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 3,
-          name: "Ford Mustang",
-          rating: 4.6,
-          brand: "Ford",
-          carType: "sports",
-          carSeat: 4,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Chicago, IL",
-          pricePerDay: 80,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 4,
-          name: "Chevrolet Camaro",
-          rating: 4.5,
-          brand: "Chevrolet",
-          carType: "sports",
-          carSeat: 4,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Houston, TX",
-          pricePerDay: 75,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 5,
-          name: "Nissan Altima",
-          rating: 4.4,
-          brand: "Nissan",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Miami, FL",
-          pricePerDay: 52,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 6,
-          name: "BMW 3 Series",
-          rating: 4.9,
-          brand: "BMW",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "San Francisco, CA",
-          pricePerDay: 70,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 7,
-          name: "Audi A4",
-          rating: 4.5,
-          brand: "Audi",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Seattle, WA",
-          pricePerDay: 65,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 8,
-          name: "Mercedes-Benz C-Class",
-          rating: 4.8,
-          brand: "Mercedes-Benz",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Boston, MA",
-          pricePerDay: 72,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 9,
-          name: "Tesla Model 3",
-          rating: 4.9,
-          brand: "Tesla",
-          carType: "electric",
-          carSeat: 5,
-          flexFuel: "Electric",
-          setting: "Automatic",
-          location: "Austin, TX",
-          pricePerDay: 90,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 10,
-          name: "Hyundai Tucson",
-          rating: 4.6,
-          brand: "Hyundai",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Denver, CO",
-          pricePerDay: 60,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 11,
-          name: "Kia Sportage",
-          rating: 4.5,
-          brand: "Kia",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Portland, OR",
-          pricePerDay: 58,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 12,
-          name: "Jeep Wrangler",
-          rating: 4.7,
-          brand: "Jeep",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Phoenix, AZ",
-          pricePerDay: 78,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 13,
-          name: "Subaru Outback",
-          rating: 4.6,
-          brand: "Subaru",
-          carType: "wagon",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Minneapolis, MN",
-          pricePerDay: 63,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 14,
-          name: "Volkswagen Golf",
-          rating: 4.4,
-          brand: "Volkswagen",
-          carType: "hatchback",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Philadelphia, PA",
-          pricePerDay: 48,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 15,
-          name: "Mazda CX-5",
-          rating: 4.7,
-          brand: "Mazda",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "San Diego, CA",
-          pricePerDay: 62,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 16,
-          name: "Lexus RX 350",
-          rating: 4.8,
-          brand: "Lexus",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Dallas, TX",
-          pricePerDay: 85,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 17,
-          name: "Volvo XC60",
-          rating: 4.6,
-          brand: "Volvo",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Hybrid",
-          setting: "Automatic",
-          location: "Atlanta, GA",
-          pricePerDay: 82,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 18,
-          name: "Porsche 911",
-          rating: 4.9,
-          brand: "Porsche",
-          carType: "sports",
-          carSeat: 2,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Las Vegas, NV",
-          pricePerDay: 150,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 19,
-          name: "Range Rover Evoque",
-          rating: 4.7,
-          brand: "Land Rover",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Orlando, FL",
-          pricePerDay: 120,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 20,
-          name: "Chevrolet Bolt EV",
-          rating: 4.5,
-          brand: "Chevrolet",
-          carType: "electric",
-          carSeat: 5,
-          flexFuel: "Electric",
-          setting: "Automatic",
-          location: "San Jose, CA",
-          pricePerDay: 68,
-          imageUrl: "/camry.png",
-        },
-
-        {
-          id: 21,
-          name: "Toyota Camry",
-          rating: 4.8,
-          brand: "Toyota",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "New York, NY",
-          pricePerDay: 50,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 22,
-          name: "Honda Accord",
-          rating: 4.7,
-          brand: "Honda",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Los Angeles, CA",
-          pricePerDay: 55,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 23,
-          name: "Ford Mustang",
-          rating: 4.6,
-          brand: "Ford",
-          carType: "sports",
-          carSeat: 4,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Chicago, IL",
-          pricePerDay: 80,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 24,
-          name: "Chevrolet Camaro",
-          rating: 4.5,
-          brand: "Chevrolet",
-          carType: "sports",
-          carSeat: 4,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Houston, TX",
-          pricePerDay: 75,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 25,
-          name: "Nissan Altima",
-          rating: 4.4,
-          brand: "Nissan",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Miami, FL",
-          pricePerDay: 52,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 26,
-          name: "BMW 3 Series",
-          rating: 4.9,
-          brand: "BMW",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "San Francisco, CA",
-          pricePerDay: 70,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 27,
-          name: "Audi A4",
-          rating: 4.5,
-          brand: "Audi",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Seattle, WA",
-          pricePerDay: 65,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 28,
-          name: "Mercedes-Benz C-Class",
-          rating: 4.8,
-          brand: "Mercedes-Benz",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Boston, MA",
-          pricePerDay: 72,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 29,
-          name: "Tesla Model 3",
-          rating: 4.9,
-          brand: "Tesla",
-          carType: "electric",
-          carSeat: 5,
-          flexFuel: "Electric",
-          setting: "Automatic",
-          location: "Austin, TX",
-          pricePerDay: 90,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 30,
-          name: "Hyundai Tucson",
-          rating: 4.6,
-          brand: "Hyundai",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Denver, CO",
-          pricePerDay: 60,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 31,
-          name: "Kia Sportage",
-          rating: 4.5,
-          brand: "Kia",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Portland, OR",
-          pricePerDay: 58,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 32,
-          name: "Jeep Wrangler",
-          rating: 4.7,
-          brand: "Jeep",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Phoenix, AZ",
-          pricePerDay: 78,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 33,
-          name: "Subaru Outback",
-          rating: 4.6,
-          brand: "Subaru",
-          carType: "wagon",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Minneapolis, MN",
-          pricePerDay: 63,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 34,
-          name: "Volkswagen Golf",
-          rating: 4.4,
-          brand: "Volkswagen",
-          carType: "hatchback",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Philadelphia, PA",
-          pricePerDay: 48,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 35,
-          name: "Mazda CX-5",
-          rating: 4.7,
-          brand: "Mazda",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "San Diego, CA",
-          pricePerDay: 62,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 36,
-          name: "Lexus RX 350",
-          rating: 4.8,
-          brand: "Lexus",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Dallas, TX",
-          pricePerDay: 85,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 37,
-          name: "Volvo XC60",
-          rating: 4.6,
-          brand: "Volvo",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Hybrid",
-          setting: "Automatic",
-          location: "Atlanta, GA",
-          pricePerDay: 82,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 38,
-          name: "Porsche 911",
-          rating: 4.9,
-          brand: "Porsche",
-          carType: "sports",
-          carSeat: 2,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Las Vegas, NV",
-          pricePerDay: 150,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 39,
-          name: "Range Rover Evoque",
-          rating: 4.7,
-          brand: "Land Rover",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Orlando, FL",
-          pricePerDay: 120,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 40,
-          name: "Chevrolet Bolt EV",
-          rating: 4.5,
-          brand: "Chevrolet",
-          carType: "electric",
-          carSeat: 5,
-          flexFuel: "Electric",
-          setting: "Automatic",
-          location: "San Jose, CA",
-          pricePerDay: 68,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 41,
-          name: "Toyota Corolla",
-          rating: 4.6,
-          brand: "Toyota",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Tampa, FL",
-          pricePerDay: 48,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 42,
-          name: "Honda Civic",
-          rating: 4.5,
-          brand: "Honda",
-          carType: "hatchback",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Cleveland, OH",
-          pricePerDay: 50,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 43,
-          name: "Ford Explorer",
-          rating: 4.7,
-          brand: "Ford",
-          carType: "SUV",
-          carSeat: 7,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Kansas City, MO",
-          pricePerDay: 75,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 44,
-          name: "Tesla Model Y",
-          rating: 4.9,
-          brand: "Tesla",
-          carType: "electric",
-          carSeat: 5,
-          flexFuel: "Electric",
-          setting: "Automatic",
-          location: "Salt Lake City, UT",
-          pricePerDay: 95,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 45,
-          name: "BMW X5",
-          rating: 4.8,
-          brand: "BMW",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Hybrid",
-          setting: "Automatic",
-          location: "Washington, DC",
-          pricePerDay: 110,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 46,
-          name: "Hyundai Elantra",
-          rating: 4.4,
-          brand: "Hyundai",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Columbus, OH",
-          pricePerDay: 46,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 47,
-          name: "Mazda 6",
-          rating: 4.5,
-          brand: "Mazda",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Charlotte, NC",
-          pricePerDay: 54,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 48,
-          name: "Nissan Rogue",
-          rating: 4.6,
-          brand: "Nissan",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Baltimore, MD",
-          pricePerDay: 62,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 49,
-          name: "Toyota RAV4 Hybrid",
-          rating: 4.8,
-          brand: "Toyota",
-          carType: "SUV",
-          carSeat: 5,
-          flexFuel: "Hybrid",
-          setting: "Automatic",
-          location: "Sacramento, CA",
-          pricePerDay: 75,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 50,
-          name: "Jaguar F-Type",
-          rating: 4.9,
-          brand: "Jaguar",
-          carType: "sports",
-          carSeat: 2,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "New Orleans, LA",
-          pricePerDay: 140,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 51,
-          name: "Mini Cooper",
-          rating: 4.4,
-          brand: "Mini",
-          carType: "hatchback",
-          carSeat: 4,
-          flexFuel: "Gasoline",
-          setting: "Manual",
-          location: "Indianapolis, IN",
-          pricePerDay: 55,
-          imageUrl: "/camry.png",
-        },
-        {
-          id: 52,
-          name: "Volkswagen Passat",
-          rating: 4.5,
-          brand: "Volkswagen",
-          carType: "sedan",
-          carSeat: 5,
-          flexFuel: "Gasoline",
-          setting: "Automatic",
-          location: "Oklahoma City, OK",
-          pricePerDay: 53,
-          imageUrl: "/camry.png",
-        },
-      ]);
-    }, 1500)
-  );
-};
+import { getCars } from "@/app/lib/cars";
 
 export const AvailableCars = () => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(8);
+  const [itemsPerPage] = useState(6);
   const startIndex = (currentPage - 1) * itemsPerPage;
 
   const router = useRouter();
 
-  const { data: cars = [], isLoading } = useQuery({
+  const { data: carsData, isLoading } = useQuery({
     queryKey: ["cars"],
-    queryFn: fetchCars,
+    queryFn: getCars,
   });
+
+  // Extract the results array from the API response
+  const cars = carsData?.results || [];
 
   const handleBookClick = (id) => {
     router.push(`/cars/${id}`);
   };
+
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const [filters, setFilters] = useState({
     carTypes: [],
     fuelTypes: [],
     transmissions: [],
-    priceRange: [0, 100],
+    priceRange: [0, 100000], // Increased to match your price range
   });
 
   const handleFilterChange = (newFilters) => setFilters(newFilters);
@@ -722,38 +41,46 @@ export const AvailableCars = () => {
       carTypes: [],
       fuelTypes: [],
       transmissions: [],
-      priceRange: [0, 100],
+      priceRange: [0, 100000],
     });
 
   const [sortOption, setSortOption] = useState("recommended");
 
+  // Filter cars using the correct API field names
   const filteredCars = cars.filter((car) => {
-    if (car.pricePerDay > filters.priceRange[1]) return false;
-    if (filters.carTypes.length > 0 && !filters.carTypes.includes(car.carType))
+    // Convert price_per_day from string to number
+    const pricePerDay = parseFloat(car.price_per_day);
+
+    if (pricePerDay > filters.priceRange[1]) return false;
+
+    if (filters.carTypes.length > 0 && !filters.carTypes.includes(car.car_type))
       return false;
+
     if (
       filters.fuelTypes.length > 0 &&
-      !filters.fuelTypes.includes(car.flexFuel)
+      !filters.fuelTypes.includes(car.fuel_type)
     )
       return false;
+
     if (
       filters.transmissions.length > 0 &&
-      !filters.transmissions.includes(car.setting)
+      !filters.transmissions.includes(car.transmission)
     )
       return false;
+
     return true;
   });
 
   const sortedCars = [...filteredCars].sort((a, b) => {
     switch (sortOption) {
       case "low":
-        return a.pricePerDay - b.pricePerDay;
+        return parseFloat(a.price_per_day) - parseFloat(b.price_per_day);
       case "high":
-        return b.pricePerDay - a.pricePerDay;
+        return parseFloat(b.price_per_day) - parseFloat(a.price_per_day);
       case "rating":
-        return b.rating - a.rating;
+        return (b.rating || 0) - (a.rating || 0);
       case "name":
-        return a.name.localeCompare(b.name);
+        return `${a.make} ${a.model}`.localeCompare(`${b.make} ${b.model}`);
       default:
         return 0;
     }
@@ -776,7 +103,7 @@ export const AvailableCars = () => {
           <div className="flex flex-col md:flex-row md:justify-between md:items-center border-b border-[#0000001A] mb-4 py-3 gap-3">
             <h1 className="flex flex-col gap-1 text-[#0A0A0A] font-semibold text-2xl md:text-3xl">
               Available Cars
-              <span className="hidden lg:blocktext-[#717182] text-sm font-normal">
+              <span className="hidden lg:block text-[#717182] text-sm font-normal">
                 {filteredCars.length} cars available
               </span>
             </h1>
@@ -817,11 +144,17 @@ export const AvailableCars = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 ">
-            {paginatedCars.map((car) => (
-              <CarCard key={car.id} {...car} onBookClick={handleBookClick} />
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex justify-center items-center h-64">
+              <p>Loading cars...</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 ">
+              {paginatedCars.map((car) => (
+                <CarCard key={car.id} {...car} onBookClick={handleBookClick} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <Pagination
