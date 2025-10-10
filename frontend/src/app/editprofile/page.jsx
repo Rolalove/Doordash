@@ -1,9 +1,11 @@
 import { KeyRound } from "lucide-react";
 import React from "react";
+import BackButton from "../components/ui/BackButton";
 
 const EditProfile = () => {
   return (
     <>
+      <BackButton />
       <div className="max-w-3xl mx-auto p-4 text-[#717182]">
         <h1 className="text-2xl text-black">Edit profile</h1>
         <p className="my-3">
