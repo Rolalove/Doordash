@@ -1,6 +1,7 @@
 import CarDetails from "@/app/Components/carlisting/CarDetails";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import React from "react";
+import BookingPayment from "@/app/Components/BookingPayment";
 
 export default function page({ params }) {
   return (
@@ -16,7 +17,9 @@ export default function page({ params }) {
           <CarDetails id={params.id} />
         </div>
 
-        <div className="hidden lg:block w-96 bg-amber-950"></div>
+        <div className="block w-96">
+          <BookingPayment />
+        </div>
       </div>
     </section>
   );
