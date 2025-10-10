@@ -6,6 +6,7 @@ import { FilterBar } from "../FilterBar";
 import { CarCard } from "./CarCard";
 import { Pagination } from "./Pagination";
 import { getCars } from "@/app/lib/cars";
+import { CarCardSkeleton } from "../skeleton/CarCardSkeleton";
 
 export const AvailableCars = () => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -32,7 +33,7 @@ export const AvailableCars = () => {
     carTypes: [],
     fuelTypes: [],
     transmissions: [],
-    priceRange: [0, 100000], // Increased to match your price range
+    price_per_day: [0, 200000],
   });
 
   const handleFilterChange = (newFilters) => setFilters(newFilters);
@@ -41,7 +42,7 @@ export const AvailableCars = () => {
       carTypes: [],
       fuelTypes: [],
       transmissions: [],
-      priceRange: [0, 100000],
+      price_per_day: [0, 200000],
     });
 
   const [sortOption, setSortOption] = useState("recommended");
@@ -51,7 +52,13 @@ export const AvailableCars = () => {
     // Convert price_per_day from string to number
     const pricePerDay = parseFloat(car.price_per_day);
 
-    if (pricePerDay > filters.priceRange[1]) return false;
+    // Check if price is within the range [min, max]
+    if (
+      pricePerDay < filters.price_per_day[0] ||
+      pricePerDay > filters.price_per_day[1]
+    ) {
+      return false;
+    }
 
     if (filters.carTypes.length > 0 && !filters.carTypes.includes(car.car_type))
       return false;
@@ -70,7 +77,6 @@ export const AvailableCars = () => {
 
     return true;
   });
-
   const sortedCars = [...filteredCars].sort((a, b) => {
     switch (sortOption) {
       case "low":
@@ -145,8 +151,10 @@ export const AvailableCars = () => {
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center items-center h-64">
-              <p>Loading cars...</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3">
+              {[...Array(6)].map((_, index) => (
+                <CarCardSkeleton key={index} />
+              ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 ">

@@ -1,20 +1,21 @@
 import React from "react";
-
-const carType = [
-  { brand: "sedan" },
-  { brand: "sUV" },
-  { brand: "Sports" },
-  { brand: "Compact" },
-  { brand: "Electric" },
-  { brand: "Convertible" },
+import { TbCurrencyNaira } from "react-icons/tb";
+const car_type = [
+  { brand: "SEDAN" },
+  { brand: "SUV" },
+  { brand: "SPORTS" },
+  { brand: "COMPACTS" },
+  { brand: "ELECTRIC" },
+  { brand: "CONVERTIBLE" },
+  { brand: "VAN" },
 ];
-const fuelType = [
-  { flexFluel: "Gasoline" },
-  { flexFluel: "Electric" },
-  { flexFluel: "Hybrid" },
-  { flexFluel: "Diesel" },
+const fuel_type = [
+  { flexFluel: "GASOLINE" },
+  { flexFluel: "ELECTRIC" },
+  { flexFluel: "HYBRID" },
+  { flexFluel: "DIESEL" },
 ];
-const carSetting = [{ setting: "Automatic" }, { setting: "Manual" }];
+const transmission = [{ setting: "AUTOMATIC" }, { setting: "MANUAL" }];
 
 export const FilterBar = ({
   filters,
@@ -49,9 +50,11 @@ export const FilterBar = ({
 
   const handlePriceRangeChange = (e) => {
     const maxPrice = parseInt(e.target.value);
-    onFilterChange({ ...filters, priceRange: [0, maxPrice] });
+    onFilterChange({ ...filters, price_per_day: [0, maxPrice] });
   };
-
+  function capitalize(word) {
+    return word.charAt(0) + word.slice(1).toLowerCase();
+  }
   return (
     <>
       {isOpen && (
@@ -92,7 +95,7 @@ export const FilterBar = ({
         <div className="mb-6">
           <p className="font-medium mb-3 text-[#0A0A0A] text-sm">Car Type</p>
           <div className="border-b border-[#0000001A] pb-4">
-            {carType.map(({ brand }) => (
+            {car_type.map(({ brand }) => (
               <div
                 key={brand}
                 className="flex items-start gap-2 mb-2 capitalize"
@@ -103,7 +106,7 @@ export const FilterBar = ({
                   onChange={() => handleCarTypeChange(brand)}
                   className="mt-1 accent-[#030213]"
                 />
-                <p className="text2">{brand}</p>
+                <p className="text2">{capitalize(brand)}</p>
               </div>
             ))}
           </div>
@@ -117,14 +120,19 @@ export const FilterBar = ({
             <input
               type="range"
               min="0"
-              max="100"
-              value={filters.priceRange[1]}
+              max="200000"
+              value={filters.price_per_day[1]}
               onChange={handlePriceRangeChange}
               className="w-full accent-[#030213]"
             />
             <div className="flex justify-between  text-sm text-gray-600 mt-2">
-              <span>$0</span>
-              <span>${filters.priceRange[1]}</span>
+              <span>
+                <TbCurrencyNaira size={24} />0
+              </span>
+              <span>
+                <TbCurrencyNaira size={24} />
+                {filters.price_per_day[1]}
+              </span>
             </div>
           </div>
         </div>
@@ -132,7 +140,7 @@ export const FilterBar = ({
         <div className="mb-6">
           <p className="font-medium mb-3 text-[#0A0A0A] text-sm">Fuel Type</p>
           <div className="border-b border-[#0000001A] pb-4">
-            {fuelType.map(({ flexFluel }) => (
+            {fuel_type.map(({ flexFluel }) => (
               <div key={flexFluel} className="flex items-start gap-2 mb-2">
                 <input
                   type="checkbox"
@@ -140,7 +148,7 @@ export const FilterBar = ({
                   onChange={() => handleFuelTypeChange(flexFluel)}
                   className="mt-1"
                 />
-                <p className="text2">{flexFluel}</p>
+                <p className="text2">{capitalize(flexFluel)}</p>
               </div>
             ))}
           </div>
@@ -151,7 +159,7 @@ export const FilterBar = ({
             Transmission
           </p>
           <div className=" border-[#0000001A] pb-4">
-            {carSetting.map(({ setting }) => (
+            {transmission.map(({ setting }) => (
               <div key={setting} className="flex items-start gap-2 mb-2">
                 <input
                   type="checkbox"
@@ -159,7 +167,7 @@ export const FilterBar = ({
                   onChange={() => handleTransmissionChange(setting)}
                   className="mt-1 accent-[#030213]"
                 />
-                <p className="text2">{setting}</p>
+                <p className="text2">{capitalize(setting)}</p>
               </div>
             ))}
           </div>
