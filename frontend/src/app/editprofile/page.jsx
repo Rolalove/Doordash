@@ -7,6 +7,22 @@ const EditProfile = () => {
   const [firstName, setFirstName] = useState("John");
   const [surName, setSurname] = useState("Doe");
   const [email, setEmail] = useState("johndoe@gmail.com");
+
+  const [formData, setFormData] = useState({
+    licenseNumber: "",
+    licenseState: "",
+    dob: "",
+  });
+
+  const isFormValid =
+    formData.licenseNumber.trim() &&
+    formData.licenseState.trim() &&
+    formData.dob.trim();
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
   return (
     <>
       <BackButton />
@@ -71,28 +87,51 @@ const EditProfile = () => {
           <p>Provide your driver's license information for verification</p>
           {/* INPUT*/}
           <form action="" className="mt-5 space-y-3">
-            <label htmlFor="license-number">License Number</label> <br />
-            <input
-              type="text"
-              placeholder="enter your drivers license number"
-              className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
-            />
-            <label htmlFor="license-state">Licence State</label> <br />
-            <input
-              type="text"
-              placeholder="e.g CA,NY,TX"
-              className="focus:ring-2 focus:ring-gray-400  bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
-            />
-            <label htmlFor="dob">Date of Birth</label> <br />
-            <input
-              type="date"
-              placeholder="10/10/1999"
-              className="focus:ring-2 focus:ring-gray-400  bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
-            />
+            <div>
+              <label htmlFor="license-number">License Number</label>
+              <input
+                type="text"
+                name="licenseNumber"
+                placeholder="Enter your driver's license number"
+                value={formData.licenseNumber}
+                onChange={handleChange}
+                className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="license-state">License State</label>
+              <input
+                type="text"
+                name="licenseState"
+                placeholder="e.g CA, NY, TX"
+                value={formData.licenseState}
+                onChange={handleChange}
+                className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="dob">Date of Birth</label>
+              <input
+                type="date"
+                name="dob"
+                value={formData.dob}
+                onChange={handleChange}
+                className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
+              />
+            </div>
           </form>
         </div>
         <div className="flex gap-5 mt-7">
-          <button className="bg-gray-200 px-4 py-2 w-50 rounded-md cursor-pointer">
+          <button
+            disabled={!isFormValid}
+            className={`px-4 py-2 w-50 rounded-md transition-colors ${
+              isFormValid
+                ? "bg-gray-800 text-white hover:bg-black cursor-pointer"
+                : "bg-gray-200 text-gray-400 cursor-not-allowed"
+            }`}
+          >
             Get 300⚡
           </button>
           <button className="border border-black/10 px-4 py-2 cursor-pointer">
