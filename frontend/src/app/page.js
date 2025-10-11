@@ -5,8 +5,7 @@ import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./Components/carlisting/AvailableCars";
-import NotificationBar from "./components/ui/NotificationBar";
-import SucessNotification from "./components/ui/SucessNotification";
+import { AvailableCars } from "./components/carlisting/AvailableCars";
 
 export default function Page() {
   return (
@@ -14,8 +13,6 @@ export default function Page() {
       <Navbar />
       <Hero />
       <AvailableCars />
-      <NotificationBar />
-      <SucessNotification />
       <FAQ />
       <Footer />
     </main>
