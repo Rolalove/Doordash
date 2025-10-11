@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import styles from "./FAQ.module.css"; 
+import styles from "./FAQ.module.css";
 
-function FAQ() {
+export default function FAQ() {
   const [openIndex, setOpenIndex] = useState(null);
 
   const faqs = [
@@ -88,5 +88,3 @@ function FAQ() {
     </section>
   );
 }
-
-export default FAQ;

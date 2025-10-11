@@ -1,0 +1,176 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { FilterBar } from "../FilterBar";
+import { CarCard } from "./CarCard";
+import { Pagination } from "./Pagination";
+import { getCars } from "@/app/lib/cars";
+import { CarCardSkeleton } from "../skeleton/CarCardSkeleton";
+
+export const AvailableCars = () => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(6);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  const router = useRouter();
+
+  const { data: carsData, isLoading } = useQuery({
+    queryKey: ["cars"],
+    queryFn: getCars,
+  });
+
+  // Extract the results array from the API response
+  const cars = carsData?.results || [];
+
+  const handleBookClick = (id) => {
+    router.push(`/cars/${id}`);
+  };
+
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  const [filters, setFilters] = useState({
+    carTypes: [],
+    fuelTypes: [],
+    transmissions: [],
+    price_per_day: [0, 200000],
+  });
+
+  const handleFilterChange = (newFilters) => setFilters(newFilters);
+  const handleClearFilters = () =>
+    setFilters({
+      carTypes: [],
+      fuelTypes: [],
+      transmissions: [],
+      price_per_day: [0, 200000],
+    });
+
+  const [sortOption, setSortOption] = useState("recommended");
+
+  // Filter cars using the correct API field names
+  const filteredCars = cars.filter((car) => {
+    // Convert price_per_day from string to number
+    const pricePerDay = parseFloat(car.price_per_day);
+
+    // Check if price is within the range [min, max]
+    if (
+      pricePerDay < filters.price_per_day[0] ||
+      pricePerDay > filters.price_per_day[1]
+    ) {
+      return false;
+    }
+
+    if (filters.carTypes.length > 0 && !filters.carTypes.includes(car.car_type))
+      return false;
+
+    if (
+      filters.fuelTypes.length > 0 &&
+      !filters.fuelTypes.includes(car.fuel_type)
+    )
+      return false;
+
+    if (
+      filters.transmissions.length > 0 &&
+      !filters.transmissions.includes(car.transmission)
+    )
+      return false;
+
+    return true;
+  });
+  const sortedCars = [...filteredCars].sort((a, b) => {
+    switch (sortOption) {
+      case "low":
+        return parseFloat(a.price_per_day) - parseFloat(b.price_per_day);
+      case "high":
+        return parseFloat(b.price_per_day) - parseFloat(a.price_per_day);
+      case "rating":
+        return (b.rating || 0) - (a.rating || 0);
+      case "name":
+        return `${a.make} ${a.model}`.localeCompare(`${b.make} ${b.model}`);
+      default:
+        return 0;
+    }
+  });
+
+  const paginatedCars = sortedCars.slice(startIndex, startIndex + itemsPerPage);
+
+  return (
+    <div className="px-4 ">
+      <div className="flex  ">
+        <FilterBar
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onClearFilters={handleClearFilters}
+          isOpen={isFilterOpen}
+          onClose={() => setIsFilterOpen(false)}
+        />
+
+        <div className=" flex-1 md:px-4">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center border-b border-[#0000001A] mb-4 py-3 gap-3">
+            <h1 className="flex flex-col gap-1 text-[#0A0A0A] font-semibold text-2xl md:text-3xl">
+              Available Cars
+              <span className="hidden lg:block text-[#717182] text-sm font-normal">
+                {filteredCars.length} cars available
+              </span>
+            </h1>
+
+            <div className="flex items-center gap-2 justify-between md:justify-end">
+              <button
+                onClick={() => setIsFilterOpen(true)}
+                className="lg:hidden px-3 py-2 bg-[#030213] text-white rounded-md text-sm font-medium flex items-center gap-2 whitespace-nowrap"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+                  />
+                </svg>
+                Filter ({filteredCars.length})
+              </button>
+
+              <select
+                className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none appearance-none bg-[#F3F3F5] min-w-[140px]"
+                value={sortOption}
+                onChange={(e) => setSortOption(e.target.value)}
+              >
+                <option value="recommended">Recommended</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+                <option value="rating">Rating</option>
+                <option value="name">Name</option>
+              </select>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3">
+              {[...Array(6)].map((_, index) => (
+                <CarCardSkeleton key={index} />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 ">
+              {paginatedCars.map((car) => (
+                <CarCard key={car.id} {...car} onBookClick={handleBookClick} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      <Pagination
+        currentPage={currentPage}
+        totalItems={filteredCars.length}
+        itemsPerPage={itemsPerPage}
+        onPageChange={setCurrentPage}
+      />
+    </div>
+  );
+};

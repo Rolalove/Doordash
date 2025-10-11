@@ -9,7 +9,7 @@ const CarGallery = ({ images }) => {
     <div>
       <div className="relative h-96 rounded-lg overflow-hidden">
         <Image
-          src={activeImage}
+          src={activeImage || "/car.camry.png"}
           alt="car image"
           fill
           className="object-cover rounded-lg w-full "
