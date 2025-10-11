@@ -1,8 +1,12 @@
+"use client";
 import { KeyRound } from "lucide-react";
-import React from "react";
+import React, { useState } from "react";
 import BackButton from "../components/ui/BackButton";
 
 const EditProfile = () => {
+  const [firstName, setFirstName] = useState("John");
+  const [surName, setSurname] = useState("Doe");
+  const [email, setEmail] = useState("johndoe@gmail.com");
   return (
     <>
       <BackButton />
@@ -27,7 +31,10 @@ const EditProfile = () => {
                 <label htmlFor="first-name">First Name</label>
                 <input
                   type="text"
-                  value="John"
+                  value={firstName}
+                  onChange={(e) => {
+                    setFirstName(e.target.value);
+                  }}
                   className="focus:ring-2 focus:ring-gray-400  bg-slate-100 py-1.5 outline-none pl-3 w-80 rounded"
                 />
               </div>
@@ -35,7 +42,10 @@ const EditProfile = () => {
                 <label htmlFor="surname">Surname</label>
                 <input
                   type="text"
-                  value="Doe"
+                  value={surName}
+                  onChange={(e) => {
+                    setSurname(e.target.value);
+                  }}
                   className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-80 rounded"
                 />
               </div>
@@ -43,7 +53,10 @@ const EditProfile = () => {
             <label htmlFor="email">Email</label> <br />
             <input
               type="email"
-              value="johndoe@gmailcom"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+              }}
               className="focus:ring-2 focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-full rounded"
             />
             <button className=" p-3 border border-gray-200 flex gap-2 rounded items-center mt-3 cursor-pointer hover:bg-gray-200">
