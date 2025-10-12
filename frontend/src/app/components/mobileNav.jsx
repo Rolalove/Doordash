@@ -12,7 +12,7 @@ const MobileNav = () => {
     { name: "Help", href: "help", icon: "icons/question.svg" },
   ];
   const MobileNavLinks = [
-    { name: "Our fleet", icon: "icons/fleet.svg", href: "link" },
+    { name: "Our fleet", icon: "icons/fleet.svg", href: "fleet" },
     { name: "Our offices", icon: "icons/office.svg", href: "link" },
     { name: "English", icon: "icons/globe.svg", href: "link" },
     {
@@ -24,10 +24,8 @@ const MobileNav = () => {
   ];
 
   const UserMobileNavLink = [
-    { name: "My bookings", icon: "icons/booking.svg", href: "link" },
-    { name: "Saved cars", icon: "icons/likes.svg", href: "link" },
-    { name: "Payment methods", icon: "icons/payment.svg", href: "link" },
-    { name: "Edit profile", icon: "icons/userEdit.svg", href: "link" },
+    { name: "My bookings", icon: "icons/booking.svg", href: "bookings" },
+    { name: "Edit profile", icon: "icons/userEdit.svg", href: "editprofile" },
   ];
   return (
     <>
@@ -134,7 +132,7 @@ const MobileNav = () => {
                 {link.name}
               </Link>
               <p className="pl-20 text-xs">
-                {link.bonus ? "+" + link.bonus : ""}
+                {link.bonus ? "+" + link.bonus + "⚡" : ""}
               </p>
             </div>
           ))}
