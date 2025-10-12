@@ -6,9 +6,12 @@ import { User } from "lucide-react";
 import Image from "next/image";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { ChevronDownIcon, PencilIcon, TrashIcon } from "lucide-react";
+import Modal from "./ui/Modal";
+import Login from "../login/page";
 
 const Navbar = () => {
-  const [isLoggedin, setIsLoggedin] = useState(true);
+  const [isLoggedin, setIsLoggedin] = useState(false);
+  const [open, setOpen] = useState(false);
   const DesktopNavLinks = [
     { name: "Our Fleet", href: "fleet" },
     { name: "Reservations", href: "reservations" },
@@ -20,7 +23,7 @@ const Navbar = () => {
       {/* MOBILE NAV */}
       <MobileNav />
       {/* DESKTOP NAV */}
-      <nav className="hidden lg:block sticky top-0 z-50 bg-white p-4 text-black">
+      <nav className="hidden lg:block sticky top-0 z-100 bg-white p-4 text-black">
         <div className="flex items-center justify-between px-10">
           <img src="/img/automate-logo.png" alt="automate logo" />
           <div className="flex gap-10">
@@ -93,12 +96,19 @@ const Navbar = () => {
                 </Menu>
               </div>
             ) : (
-              <button className="px-2 py-1 rounded-md bg-black text-white cursor-pointer flex gap-2 items-center">
+              <button
+                onClick={() => setOpen(true)}
+                className="px-2 py-1 rounded-md bg-black text-white cursor-pointer flex gap-2 items-center"
+              >
                 <User size={15} />
                 Login
               </button>
             )}
           </div>
+          {/* opens modal when login button is clicked */}
+          <Modal isOpen={open} onClose={() => setOpen(false)}>
+            <Login onClose={() => setOpen(false)} />
+          </Modal>
         </div>
       </nav>
     </>

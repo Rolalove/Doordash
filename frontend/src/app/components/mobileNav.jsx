@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import UserCard from "./userVerified";
+import Modal from "./ui/Modal";
+import Login from "../login/page";
 
 const MobileNav = () => {
   const [open, setOpen] = useState(false);
-  const [isAutheticated, setIsAutheticated] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
+  const [isAutheticated, setIsAutheticated] = useState(false);
   const GuestMobileNavLink = [
     { name: "Manage booking", href: "bookings", icon: "icons/booking.svg" },
     { name: "Help", href: "help", icon: "icons/question.svg" },
@@ -54,7 +57,7 @@ const MobileNav = () => {
       )}
       {/* Sidebar Panel */}
       <aside
-        className={`fixed top-0 right-0 p-4 h-full w-72 overflow-auto bg-white z-[60] shadow-xl transform transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 right-0 p-4 h-full w-72 overflow-auto bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${
           open ? "translate-x-0" : "translate-x-full"
         } flex flex-col`}
       >
@@ -77,7 +80,7 @@ const MobileNav = () => {
         {isAutheticated ? (
           <UserCard />
         ) : (
-          <div className="m-4 bg-blue-50 rounded-lg p-4">
+          <div className="bg-blue-50 rounded-lg p-4">
             <h3 className="text-sm font-medium text-blue-900 mb-1">
               Log in to customize your experience
             </h3>
@@ -85,7 +88,10 @@ const MobileNav = () => {
               Create an account to secure your reservation and unlock member
               benefits
             </p>
-            <button className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+            <button
+              onClick={() => setOpenModal(true)}
+              className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700"
+            >
               Log in
             </button>
           </div>
@@ -145,6 +151,12 @@ const MobileNav = () => {
           </p>
         )}
       </aside>
+      {/* Login modal when login button is clicked */}
+      <div className="z-50">
+        <Modal isOpen={openModal} onClose={() => setOpenModal(false)}>
+          <Login onClose={() => setOpenModal(false)} />
+        </Modal>
+      </div>
     </>
   );
 };
