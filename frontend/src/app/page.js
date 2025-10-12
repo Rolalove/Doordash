@@ -5,6 +5,7 @@ import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./components/carlisting/AvailableCars";
 
+
 export default function Page() {
   return (
     <main>
