@@ -5,7 +5,7 @@ import { IoSettingsOutline } from "react-icons/io5";
 export const CarTag = ({ seat, transmission, flexFuel, location }) => {
   return (
     <div>
-      <div className="flex border border-[#0000001A] justify-between rounded-xl p-6">
+      <div className="grid grid-cols-2 gap-4  lg:flex border border-[#0000001A] justify-between rounded-xl p-6">
         <div className="flex items-center gap-2">
           <div className="bg-[#ECECF0] px-2 py-2 rounded-xl">
             <GoPeople fill="#0A0A0A" size={20} />
