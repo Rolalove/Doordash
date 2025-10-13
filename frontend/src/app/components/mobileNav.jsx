@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import UserCard from "./userVerified";
 import Modal from "./ui/Modal";
 import Login from "../login/page";
+import AuthModalWrapper from "./modals/authModal";
 
 const MobileNav = () => {
   const [open, setOpen] = useState(false);
@@ -88,12 +89,9 @@ const MobileNav = () => {
               Create an account to secure your reservation and unlock member
               benefits
             </p>
-            <button
-              onClick={() => setOpenModal(true)}
-              className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700"
-            >
-              Log in
-            </button>
+            <AuthModalWrapper className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+              Login
+            </AuthModalWrapper>
           </div>
         )}
 

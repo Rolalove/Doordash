@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import React, { useState } from "react";
+import { FaQuestionCircle } from "react-icons/fa";
 import MobileNav from "./mobileNav";
 import { User } from "lucide-react";
 import Image from "next/image";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { ChevronDownIcon, PencilIcon, TrashIcon } from "lucide-react";
-import Modal from "./ui/Modal";
-import Login from "../login/page";
+import AuthModalWrapper from "./modals/authModal";
 
 const Navbar = () => {
   const [isLoggedin, setIsLoggedin] = useState(false);
@@ -96,19 +96,12 @@ const Navbar = () => {
                 </Menu>
               </div>
             ) : (
-              <button
-                onClick={() => setOpen(true)}
-                className="px-2 py-1 rounded-md bg-black text-white cursor-pointer flex gap-2 items-center"
-              >
+              <AuthModalWrapper className="px-2 py-1 rounded-md bg-black text-white cursor-pointer flex gap-2 items-center">
                 <User size={15} />
                 Login
-              </button>
+              </AuthModalWrapper>
             )}
           </div>
-          {/* opens modal when login button is clicked */}
-          <Modal isOpen={open} onClose={() => setOpen(false)}>
-            <Login onClose={() => setOpen(false)} />
-          </Modal>
         </div>
       </nav>
     </>
