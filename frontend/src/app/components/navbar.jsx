@@ -1,6 +1,6 @@
 import Link from "next/link";
 import React, { useState } from "react";
-import { FaQuestionCircle } from "react-icons/fa";
+import MobileNav from "./mobileNav";
 
 const Navbar = () => {
   const DesktopNavLinks = [

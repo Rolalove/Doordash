@@ -9,7 +9,7 @@ export default function Login({ onClose }) {
 
   return (
     <div   className="fixed inset-0  flex items-center justify-center  bg-[#00000080] z-50">
-      <div className="bg-white rounded-2xl shadow-lg w-full max-w-md   p-6 relative transition">
+      <div className="bg-white rounded-2xl shadow-lg w-full  max-w-md   p-6 relative  transition">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -37,23 +37,23 @@ export default function Login({ onClose }) {
           </div>
 
           {/* Password */}
-          <div>
-            <label className="text-sm font-bold text-black">Password</label>
-            <div className="relative mt-1">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none pr-10"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-3 flex items-center text-gray-400"
-              >
-                {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
-              </button>
+            <div>
+              <label className="text-sm font-bold text-black">Password</label>
+              <div className="relative mt-1">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute inset-y-0 right-3 flex items-center text-gray-400"
+                >
+                  {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
+                </button>
+              </div>
             </div>
-          </div>
 
           {/* Forgot Password */}
           <div className="flex justify-end">
