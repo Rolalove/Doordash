@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   AiOutlineClose,
@@ -8,7 +9,7 @@ import {
 } from "react-icons/ai";
 import { FaGoogle } from "react-icons/fa";
 
-export default function Login({ onClose }) {
+export default function Login({ onClose, onSwitchToSignup }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -99,9 +100,13 @@ export default function Login({ onClose }) {
         {/* Form Footer */}
         <p className="text-center text-sm  text-gray-500 mt-6">
           Don’t have an account?{" "}
-          <a href="#" className="text-black font-medium hover:underline">
+          <button
+            // href="signup"
+            onClick={onSwitchToSignup}
+            className="text-black font-medium hover:underline cursor-pointer"
+          >
             Sign up
-          </a>
+          </button>
         </p>
       </div>
     </div>
