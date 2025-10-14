@@ -2,6 +2,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils import timezone
+from .models import EmailLog
 from .models import (
     Reservation,
     ReservationType,
@@ -9,7 +10,7 @@ from .models import (
     BusinessOwnerSettings,
     ReservationStatusHistory
 )
-
+from unfold.admin import ModelAdmin
 
 class ReservationStatusHistoryInline(admin.TabularInline):
     """Inline display of status history"""
@@ -23,7 +24,7 @@ class ReservationStatusHistoryInline(admin.TabularInline):
 
 
 @admin.register(Reservation)
-class ReservationAdmin(admin.ModelAdmin):
+class ReservationAdmin(ModelAdmin):
     """Admin interface for Reservations"""
     list_display = [
         'id',
@@ -250,7 +251,7 @@ class ReservationAdmin(admin.ModelAdmin):
 
 
 @admin.register(BusinessOwnerSettings)
-class BusinessOwnerSettingsAdmin(admin.ModelAdmin):
+class BusinessOwnerSettingsAdmin(ModelAdmin):
     """Admin interface for Business Owner Settings"""
     list_display = [
         'owner',
@@ -291,7 +292,7 @@ class BusinessOwnerSettingsAdmin(admin.ModelAdmin):
 
 
 @admin.register(ReservationStatusHistory)
-class ReservationStatusHistoryAdmin(admin.ModelAdmin):
+class ReservationStatusHistoryAdmin(ModelAdmin):
     """Admin interface for Status History"""
     list_display = [
         'reservation',
@@ -322,4 +323,16 @@ class ReservationStatusHistoryAdmin(admin.ModelAdmin):
         return False
     
     def has_delete_permission(self, request, obj=None):
+        return False
+    
+
+@admin.register(EmailLog)
+class EmailLogAdmin(ModelAdmin):
+    list_display = ['id', 'reservation', 'email_type', 'sent_at', 'success']
+    list_filter = ['email_type', 'success', 'sent_at']
+    search_fields = ['reservation__guest_email', 'reservation__guest_name', 'error_message']
+    readonly_fields = ['reservation', 'email_type', 'sent_at', 'success', 'error_message']
+    date_hierarchy = 'sent_at'
+    
+    def has_add_permission(self, request):
         return False

@@ -73,9 +73,13 @@ class Reservation(models.Model):
     car = models.ForeignKey(
         'cars.Car',
         on_delete=models.CASCADE,
-        related_name='reservations'
+        related_name='reservations',
     )
     
+    reminder_sent = models.BooleanField(
+        default=False,
+        help_text="Whether 2-hour countdown email was sent"
+    )
     # Reservation type
     reservation_type = models.CharField(
         max_length=10,
@@ -103,6 +107,17 @@ class Reservation(models.Model):
     end_date = models.DateField()
     pickup_time = models.TimeField(default='09:00:00')
     return_time = models.TimeField(default='09:00:00')
+    
+    pickup_time = models.TimeField(
+        null=True,
+        blank=True,
+        help_text="Scheduled pickup time (HH:MM:SS format)"
+    )
+    return_time = models.TimeField(
+        null=True,
+        blank=True,
+        help_text="Scheduled return time (HH:MM:SS format)"
+    )
     
     # Status and timing
     status = models.CharField(
@@ -309,3 +324,10 @@ class ReservationStatusHistory(models.Model):
     
     def __str__(self):
         return f"{self.reservation} - {self.old_status} → {self.new_status}"
+
+class EmailLog(models.Model):
+    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE)
+    email_type = models.CharField(max_length=50)  # 'created', 'countdown', 'override', etc.
+    sent_at = models.DateTimeField(auto_now_add=True)
+    success = models.BooleanField(default=True)
+    error_message = models.TextField(blank=True)
