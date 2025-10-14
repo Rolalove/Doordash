@@ -10,7 +10,7 @@ const Modal = ({ isOpen, onClose, children }) => {
       <div className="absolute inset-0 bg-black/60" onClick={onClose}></div>
 
       {/* Content */}
-      <div>{children}</div>
+      <div className="z-50">{children}</div>
     </div>,
     document.body // renders outside the sidebar
   );
