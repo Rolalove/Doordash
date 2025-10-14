@@ -12,3 +12,11 @@ body {
   font-size: 14px;
   font-weight: 400;
 }
+
+.profile-input{
+  background-color: #F3F3F5;
+  color: black;
+}
+.profile-input::placeholder{
+  color: #717182;
+}

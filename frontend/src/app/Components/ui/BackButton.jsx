@@ -6,7 +6,7 @@ import React from "react";
 const BackButton = () => {
   return (
     <>
-      <div className="border-b border-b-black/10 py-4 px-25 sticky top-0 z-50 bg-white">
+      <div className="border-b border-b-black/10 py-4 lg:px-25 md:px-5 sticky top-0 z-50 bg-white">
         <Link className="cursor-pointer flex gap-2 items-center" href="/">
           <ArrowLeftIcon />
           <Image

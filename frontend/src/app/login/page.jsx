@@ -1,14 +1,19 @@
-'use client'
+"use client";
 
-import { useState } from "react"; 
-import { AiOutlineClose, AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  AiOutlineClose,
+  AiOutlineEye,
+  AiOutlineEyeInvisible,
+} from "react-icons/ai";
 import { FaGoogle } from "react-icons/fa";
 
-export default function Login({ onClose }) {
+export default function Login({ onClose, onSwitchToSignup }) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div   className="fixed inset-0  flex items-center justify-center  bg-[#00000080] z-50">
+    <div className="fixed inset-0  flex items-center justify-center  bg-[#00000080] z-50">
       <div className="bg-white rounded-2xl shadow-lg w-full max-w-md   p-6 relative transition">
         {/* Close Button */}
         <button
@@ -19,7 +24,9 @@ export default function Login({ onClose }) {
         </button>
 
         {/* Header */}
-        <h2 className="text-2xl text-black font-semibold text-center">Welcome Back</h2>
+        <h2 className="text-2xl text-black font-semibold text-center">
+          Welcome Back
+        </h2>
         <p className="text-gray-500 text-sm text-center">
           Sign in to your AutoMate account
         </p>
@@ -50,7 +57,11 @@ export default function Login({ onClose }) {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-3 flex items-center text-gray-400"
               >
-                {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
+                {showPassword ? (
+                  <AiOutlineEyeInvisible size={20} />
+                ) : (
+                  <AiOutlineEye size={20} />
+                )}
               </button>
             </div>
           </div>
@@ -82,16 +93,20 @@ export default function Login({ onClose }) {
             type="button"
             className="w-full flex items-center text-black  justify-center gap-2 rounded-lg border py-2 font-medium hover:bg-gray-50 transition"
           >
-           <FaGoogle size={20} /> Continue with Google
+            <FaGoogle size={20} /> Continue with Google
           </button>
         </form>
 
         {/* Form Footer */}
         <p className="text-center text-sm  text-gray-500 mt-6">
           Don’t have an account?{" "}
-          <a href="#" className="text-black font-medium hover:underline">
+          <button
+            // href="signup"
+            onClick={onSwitchToSignup}
+            className="text-black font-medium hover:underline cursor-pointer"
+          >
             Sign up
-          </a>
+          </button>
         </p>
       </div>
     </div>
