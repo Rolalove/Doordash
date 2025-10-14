@@ -356,6 +356,10 @@ class ReservationViewSet(viewsets.ModelViewSet):
         
         reservation.convert_to_firm(request.user)
         
+        # Send "You kept your car!" notification
+        from .notifications import ReservationNotificationService
+        ReservationNotificationService.send_soft_to_firm_conversion(reservation)
+        
         return Response(
             ReservationDetailSerializer(reservation).data,
             status=status.HTTP_200_OK
