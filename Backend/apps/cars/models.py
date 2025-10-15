@@ -1,6 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
-from django.contrib.auth.models import User
+from django.conf import settings
 from decimal import Decimal
 
 class CarType(models.TextChoices):
@@ -73,10 +73,12 @@ class Car(models.Model):
     
     # Business Owner
     owner = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='cars'
-    )
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    related_name='cars'
+)
+
+
     
     # Location Information
     pickup_address = models.CharField(max_length=255, blank=True)
@@ -123,7 +125,8 @@ class Car(models.Model):
         """Check if car is available for given date range"""
         # Import here to avoid circular import at module load time
         from django.apps import apps
-        Reservation = apps.get_model('cars', 'Reservation')
+        Reservation = apps.get_model('reservations', 'Reservation')
+
         
         conflicting_reservations = Reservation.objects.filter(
             car=self,

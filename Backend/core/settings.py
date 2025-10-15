@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 import certifi
 
+AUTH_USER_MODEL = "accounts.User"
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -47,6 +48,10 @@ INSTALLED_APPS = [
     'django_filters',
     'corsheaders',
     'apps.cars',
+    'apps.reservations',
+    'apps.accounts',
+    'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist' # For logout
 ]
 
 MIDDLEWARE = [
@@ -75,12 +80,23 @@ REST_FRAMEWORK = {
         'rest_framework.filters.OrderingFilter',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': [
+       'rest_framework_simplejwt.authentication.JWTAuthentication',  # JWT
         'rest_framework.authentication.SessionAuthentication',
-        'rest_framework.authentication.TokenAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
     ],
+}
+
+# JWT Configuration
+from datetime import timedelta
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ROTATE_REFRESH_TOKENS': True,
+    'BLACKLIST_AFTER_ROTATION': True,
+    'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
 CORS_ALLOW_ALL_ORIGINS = True
