@@ -200,12 +200,6 @@ export default function Signup({ onClose }) {
             >
               Continue
             </button>
-            <button
-              type="button"
-              className="w-full flex items-center text-black justify-center gap-2 rounded-lg border py-1 font-medium hover:bg-gray-300 transition"
-            >
-              <FaGoogle size={20} /> Continue with Google
-            </button>
           </form>
         )}
 
