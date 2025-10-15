@@ -1,8 +1,6 @@
 # apps/reservations/serializers.py
 from rest_framework import serializers
-from django.contrib.auth.models import User
 from django.utils import timezone
-from datetime import datetime
 from .models import (
     Reservation, 
     ReservationStatus, 
@@ -10,7 +8,6 @@ from .models import (
     BusinessOwnerSettings,
     ReservationStatusHistory
 )
-from apps.cars.models import Car
 
 
 class BusinessOwnerSettingsSerializer(serializers.ModelSerializer):
@@ -108,6 +105,10 @@ class ReservationDetailSerializer(serializers.ModelSerializer):
     can_cancel = serializers.SerializerMethodField()
     status_history = ReservationStatusHistorySerializer(many=True, read_only=True)
     
+    # 🆕 Include token-related fields for authenticated viewing
+    guest_access_url = serializers.SerializerMethodField()
+    signup_url = serializers.SerializerMethodField()
+    
     class Meta:
         model = Reservation
         fields = [
@@ -140,6 +141,8 @@ class ReservationDetailSerializer(serializers.ModelSerializer):
             'special_requests',
             'admin_notes',
             'can_cancel',
+            'guest_access_url',
+            'signup_url',
             'created_at',
             'updated_at',
             'confirmed_at',
@@ -180,6 +183,18 @@ class ReservationDetailSerializer(serializers.ModelSerializer):
     def get_can_cancel(self, obj):
         """Check if reservation can be cancelled"""
         return obj.can_be_cancelled()
+    
+    def get_guest_access_url(self, obj):
+        """Get secure guest access URL (only for soft reserves)"""
+        if obj.reservation_type == ReservationType.SOFT and obj.guest_access_token:
+            return obj.get_guest_access_url()
+        return None
+    
+    def get_signup_url(self, obj):
+        """Get signup URL with reservation (only for soft reserves)"""
+        if obj.reservation_type == ReservationType.SOFT and obj.guest_access_token:
+            return obj.get_signup_with_reservation_url()
+        return None
 
 
 class GuestReservationCreateSerializer(serializers.ModelSerializer):
@@ -198,28 +213,6 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
             'return_time',
             'special_requests',
         ]
-    
-    def validate_pickup_time(self, value):
-        """Ensure pickup_time is a time object"""
-        if isinstance(value, str):
-            from datetime import time as dt_time
-            try:
-                hours, minutes, seconds = map(int, value.split(':'))
-                return dt_time(hours, minutes, seconds)
-            except (ValueError, AttributeError):
-                raise serializers.ValidationError("Invalid time format. Use HH:MM:SS")
-        return value
-    
-    def validate_return_time(self, value):
-        """Ensure return_time is a time object"""
-        if isinstance(value, str):
-            from datetime import time as dt_time
-            try:
-                hours, minutes, seconds = map(int, value.split(':'))
-                return dt_time(hours, minutes, seconds)
-            except (ValueError, AttributeError):
-                raise serializers.ValidationError("Invalid time format. Use HH:MM:SS")
-        return value
     
     def validate(self, data):
         """Validate reservation data"""
@@ -267,6 +260,11 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
         validated_data['deposit_amount'] = car.deposit_amount
         
         reservation = Reservation.objects.create(**validated_data)
+        
+        # 🆕 SEND NOTIFICATION EMAIL
+        from .notifications import ReservationNotificationService
+        ReservationNotificationService.send_guest_reservation_created(reservation)
+        
         return reservation
 
 
@@ -373,6 +371,8 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
         
         # Override conflicting soft reserves
         if soft_conflicts:
+            from .notifications import ReservationNotificationService
+            
             for soft_reserve in soft_conflicts:
                 soft_reserve.status = ReservationStatus.OVERRIDDEN
                 soft_reserve.save()
@@ -384,6 +384,12 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
                     new_status=ReservationStatus.OVERRIDDEN,
                     changed_by=user,
                     notes=f"Overridden by firm reservation #{reservation.id}"
+                )
+                
+                # 🆕 SEND OVERRIDE NOTIFICATION
+                ReservationNotificationService.send_guest_reservation_overridden(
+                    soft_reservation=soft_reserve,
+                    firm_reservation=reservation
                 )
         
         return reservation

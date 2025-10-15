@@ -4,9 +4,7 @@ from django.core.validators import MinValueValidator
 from django.utils import timezone
 from datetime import timedelta
 from decimal import Decimal
-
 from django.conf import settings
-
 
 
 class ReservationType(models.TextChoices):
@@ -28,11 +26,10 @@ class ReservationStatus(models.TextChoices):
 class BusinessOwnerSettings(models.Model):
     """Configurable settings per business owner"""
     owner = models.OneToOneField(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.CASCADE,
-    related_name='reservation_settings'
-)
-
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='reservation_settings'
+    )
     
     # Soft reserve time window (in hours)
     soft_reserve_window_hours = models.IntegerField(
@@ -79,10 +76,6 @@ class Reservation(models.Model):
         related_name='reservations',
     )
     
-    reminder_sent = models.BooleanField(
-        default=False,
-        help_text="Whether 2-hour countdown email was sent"
-    )
     # Reservation type
     reservation_type = models.CharField(
         max_length=10,
@@ -92,26 +85,35 @@ class Reservation(models.Model):
     
     # User (null for guest reservations)
     user = models.ForeignKey(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.CASCADE,
-    related_name='reservations',
-    null=True,
-    blank=True,
-    help_text="Account holder (null for guest reservations)"
-)
-
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='reservations',
+        null=True,
+        blank=True,
+        help_text="Account holder (null for guest reservations)"
+    )
     
     # Guest information (for soft reserves)
     guest_name = models.CharField(max_length=255, blank=True)
     guest_email = models.EmailField(blank=True)
     guest_phone = models.CharField(max_length=20, blank=True)
     
+    # 🆕 GUEST ACCESS TOKEN SYSTEM
+    guest_access_token = models.CharField(
+        max_length=64,
+        blank=True,
+        unique=True,
+        help_text="Secure token for guest to access reservation"
+    )
+    token_created_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the guest access token was created"
+    )
+    
     # Reservation dates
     start_date = models.DateField()
     end_date = models.DateField()
-    pickup_time = models.TimeField(default='09:00:00')
-    return_time = models.TimeField(default='09:00:00')
-    
     pickup_time = models.TimeField(
         null=True,
         blank=True,
@@ -135,6 +137,12 @@ class Reservation(models.Model):
         null=True,
         blank=True,
         help_text="When soft reserve expires (auto-calculated)"
+    )
+    
+    # 🆕 REMINDER TRACKING
+    reminder_sent = models.BooleanField(
+        default=False,
+        help_text="Whether 2-hour countdown email was sent"
     )
     
     # Pricing
@@ -181,6 +189,7 @@ class Reservation(models.Model):
             models.Index(fields=['soft_reserve_expires_at']),
             models.Index(fields=['user']),
             models.Index(fields=['guest_email']),
+            models.Index(fields=['guest_access_token']),
         ]
     
     def __str__(self):
@@ -190,6 +199,13 @@ class Reservation(models.Model):
     
     def save(self, *args, **kwargs):
         """Auto-calculate fields on save"""
+        
+        # 🆕 Generate token for soft reservations
+        if self.reservation_type == ReservationType.SOFT and not self.guest_access_token:
+            import secrets
+            self.guest_access_token = secrets.token_urlsafe(32)
+            self.token_created_at = timezone.now()
+        
         # Calculate total days
         self.total_days = (self.end_date - self.start_date).days + 1
         
@@ -200,8 +216,8 @@ class Reservation(models.Model):
         if self.reservation_type == ReservationType.SOFT and not self.soft_reserve_expires_at:
             # Get owner's settings or use default 24 hours
             try:
-                settings = self.car.owner.reservation_settings
-                hours = settings.soft_reserve_window_hours
+                settings_obj = self.car.owner.reservation_settings
+                hours = settings_obj.soft_reserve_window_hours
             except BusinessOwnerSettings.DoesNotExist:
                 hours = 24
             
@@ -217,6 +233,7 @@ class Reservation(models.Model):
         
         super().save(*args, **kwargs)
     
+    # Properties
     @property
     def is_expired(self):
         """Check if soft reserve has expired"""
@@ -243,14 +260,60 @@ class Reservation(models.Model):
         minutes = (seconds % 3600) // 60
         return f"{hours}h {minutes}m"
     
+    # 🆕 TOKEN VALIDATION METHODS
+    def is_token_valid(self):
+        """Check if guest access token is still valid"""
+        if self.reservation_type != ReservationType.SOFT:
+            return False
+        
+        if self.status not in [ReservationStatus.PENDING, ReservationStatus.CONFIRMED]:
+            return False
+        
+        # Optional: Expire token after 30 days for extra security
+        if self.token_created_at:
+            token_age = timezone.now() - self.token_created_at
+            if token_age > timedelta(days=30):
+                return False
+        
+        return True
+    
+    def can_be_converted_by(self, user_email):
+        """Check if this reservation can be converted by the given email"""
+        if not self.is_token_valid():
+            return False
+        
+        if self.is_expired:
+            return False
+        
+        if self.guest_email.lower() != user_email.lower():
+            return False
+        
+        return True
+    
+    def get_guest_access_url(self):
+        """Get secure URL for guest to view reservation"""
+        base_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')
+        return f"{base_url}/reservations/guest/{self.id}?token={self.guest_access_token}"
+    
+    def get_signup_with_reservation_url(self):
+        """Get signup URL with reservation pre-linked"""
+        base_url = getattr(settings, 'FRONTEND_URL', 'http://localhost:3000')
+        return (
+            f"{base_url}/signup"
+            f"?reservation={self.id}"
+            f"&token={self.guest_access_token}"
+            f"&email={self.guest_email}"
+        )
+    
+    # Existing methods
     def can_be_cancelled(self):
         """Check if reservation can be cancelled based on owner's policy"""
         if self.status not in [ReservationStatus.PENDING, ReservationStatus.CONFIRMED]:
             return False
         
         try:
-            settings = self.car.owner.reservation_settings
-            deadline_hours = settings.cancellation_deadline_hours
+            settings_obj = self.car.owner.reservation_settings
+            deadline_hours = settings_obj.cancellation_deadline_hours
         except BusinessOwnerSettings.DoesNotExist:
             deadline_hours = 24
         
@@ -258,9 +321,12 @@ class Reservation(models.Model):
         from datetime import time as dt_time
         pickup_time = self.pickup_time
         if isinstance(pickup_time, str):
-            # Parse time string (HH:MM:SS format)
             hours, minutes, seconds = map(int, pickup_time.split(':'))
             pickup_time = dt_time(hours, minutes, seconds)
+        
+        # Use default time if not set
+        if not pickup_time:
+            pickup_time = dt_time(9, 0, 0)
         
         # Combine date and time
         import datetime
@@ -311,12 +377,11 @@ class ReservationStatusHistory(models.Model):
     )
     
     changed_by = models.ForeignKey(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.SET_NULL,
-    null=True,
-    blank=True
-)
-
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
     
     changed_at = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(blank=True)
@@ -330,9 +395,26 @@ class ReservationStatusHistory(models.Model):
     def __str__(self):
         return f"{self.reservation} - {self.old_status} → {self.new_status}"
 
+
 class EmailLog(models.Model):
-    reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE)
-    email_type = models.CharField(max_length=50)  # 'created', 'countdown', 'override', etc.
+    """Track all emails sent for reservations"""
+    reservation = models.ForeignKey(
+        Reservation,
+        on_delete=models.CASCADE,
+        related_name='email_logs'
+    )
+    email_type = models.CharField(
+        max_length=50,
+        help_text="Type: created, countdown, override, converted, etc."
+    )
     sent_at = models.DateTimeField(auto_now_add=True)
     success = models.BooleanField(default=True)
     error_message = models.TextField(blank=True)
+    
+    class Meta:
+        db_table = 'reservation_email_logs'
+        ordering = ['-sent_at']
+    
+    def __str__(self):
+        status = "✅" if self.success else "❌"
+        return f"{status} {self.email_type} - Reservation #{self.reservation.id}"
