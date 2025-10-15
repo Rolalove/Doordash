@@ -1,10 +1,12 @@
 # apps/reservations/models.py
 from django.db import models
-from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator
 from django.utils import timezone
 from datetime import timedelta
 from decimal import Decimal
+
+from django.conf import settings
+
 
 
 class ReservationType(models.TextChoices):
@@ -26,10 +28,11 @@ class ReservationStatus(models.TextChoices):
 class BusinessOwnerSettings(models.Model):
     """Configurable settings per business owner"""
     owner = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        related_name='reservation_settings'
-    )
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    related_name='reservation_settings'
+)
+
     
     # Soft reserve time window (in hours)
     soft_reserve_window_hours = models.IntegerField(
@@ -89,13 +92,14 @@ class Reservation(models.Model):
     
     # User (null for guest reservations)
     user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name='reservations',
-        null=True,
-        blank=True,
-        help_text="Account holder (null for guest reservations)"
-    )
+    settings.AUTH_USER_MODEL,
+    on_delete=models.CASCADE,
+    related_name='reservations',
+    null=True,
+    blank=True,
+    help_text="Account holder (null for guest reservations)"
+)
+
     
     # Guest information (for soft reserves)
     guest_name = models.CharField(max_length=255, blank=True)
@@ -307,11 +311,12 @@ class ReservationStatusHistory(models.Model):
     )
     
     changed_by = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True
-    )
+    settings.AUTH_USER_MODEL,
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True
+)
+
     
     changed_at = models.DateTimeField(auto_now_add=True)
     notes = models.TextField(blank=True)

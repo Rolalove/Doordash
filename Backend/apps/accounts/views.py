@@ -40,6 +40,13 @@ class AuthViewSet(viewsets.GenericViewSet):
     ViewSet for authentication endpoints
     """
     permission_classes = [AllowAny]
+    serializer_class = UserRegistrationSerializer  # Add default serializer
+    
+    def get_serializer_class(self):
+        """Return appropriate serializer based on action"""
+        if self.action == 'login_user':
+            return UserLoginSerializer
+        return UserRegistrationSerializer
     
     @action(detail=False, methods=['post'], url_path='register')
     def register(self, request):
@@ -62,8 +69,8 @@ class AuthViewSet(viewsets.GenericViewSet):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         
-        # Generate token
-        token, created = Token.objects.get_or_create(user=user)
+        # Generate JWT tokens
+        tokens = get_tokens_for_user(user)
         
         # Log the registration as a login
         LoginHistory.objects.create(
@@ -76,7 +83,8 @@ class AuthViewSet(viewsets.GenericViewSet):
         return Response({
             'message': 'Registration successful!',
             'user': UserDetailSerializer(user).data,
-            'token': token.key
+            'access': tokens['access'],
+            'refresh': tokens['refresh']
         }, status=status.HTTP_201_CREATED)
     
     @action(detail=False, methods=['post'], url_path='login')
@@ -99,8 +107,8 @@ class AuthViewSet(viewsets.GenericViewSet):
         user.last_login = timezone.now()
         user.save(update_fields=['last_login'])
         
-        # Get or create token
-        token, created = Token.objects.get_or_create(user=user)
+        # Generate JWT tokens
+        tokens = get_tokens_for_user(user)
         
         # Log the login
         LoginHistory.objects.create(
@@ -116,19 +124,26 @@ class AuthViewSet(viewsets.GenericViewSet):
         return Response({
             'message': 'Login successful!',
             'user': UserDetailSerializer(user).data,
-            'token': token.key
+            'access': tokens['access'],
+            'refresh': tokens['refresh']
         }, status=status.HTTP_200_OK)
     
     @action(detail=False, methods=['post'], url_path='logout', permission_classes=[IsAuthenticated])
     def logout_user(self, request):
         """
-        Logout current user
+        Logout current user (Blacklist refresh token)
         
         POST /api/auth/logout/
-        Headers: Authorization: Token <token>
+        Headers: Authorization: Bearer <access-token>
+        Body: { "refresh": "<refresh-token>" }
         """
-        # Delete token
-        request.user.auth_token.delete()
+        try:
+            refresh_token = request.data.get('refresh')
+            if refresh_token:
+                token = RefreshToken(refresh_token)
+                token.blacklist()
+        except Exception:
+            pass
         
         # Django session logout
         logout(request)
@@ -268,13 +283,13 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         user.set_password(serializer.validated_data['new_password'])
         user.save()
         
-        # Delete old token and create new one
-        Token.objects.filter(user=user).delete()
-        token = Token.objects.create(user=user)
+        # Generate new JWT tokens
+        tokens = get_tokens_for_user(user)
         
         return Response({
             'message': 'Password changed successfully!',
-            'token': token.key  # New token
+            'access': tokens['access'],
+            'refresh': tokens['refresh']
         })
     
     @action(detail=False, methods=['get'], url_path='login-history')

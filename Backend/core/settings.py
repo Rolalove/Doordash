@@ -14,6 +14,7 @@ from pathlib import Path
 import os
 import certifi
 
+AUTH_USER_MODEL = "accounts.User"
 
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
