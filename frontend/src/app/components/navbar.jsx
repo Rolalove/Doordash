@@ -13,7 +13,6 @@ const Navbar = () => {
   const [isLoggedin, setIsLoggedin] = useState(false);
   const [open, setOpen] = useState(false);
   const DesktopNavLinks = [
-    { name: "Our Fleet", href: "fleet" },
     { name: "Reservations", href: "reservations" },
     { name: "Locations", href: "about" },
   ];

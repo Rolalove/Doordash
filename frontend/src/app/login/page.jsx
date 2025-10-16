@@ -80,21 +80,6 @@ export default function Login({ onClose, onSwitchToSignup }) {
           >
             Sign In
           </button>
-
-          {/* Divider */}
-          <div className="flex items-center gap-2">
-            <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="text-xs text-gray-400">OR</span>
-            <div className="flex-1 h-px bg-gray-200"></div>
-          </div>
-
-          {/* Google Login */}
-          <button
-            type="button"
-            className="w-full flex items-center text-black  justify-center gap-2 rounded-lg border py-2 font-medium hover:bg-gray-50 transition"
-          >
-            <FaGoogle size={20} /> Continue with Google
-          </button>
         </form>
 
         {/* Form Footer */}
