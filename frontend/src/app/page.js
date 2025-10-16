@@ -9,7 +9,9 @@ export default function Page() {
     <main>
       <Navbar />
       <Hero />
-      <AvailableCars />
+      <section id="available-cars">
+        <AvailableCars />
+      </section>
       <FAQ />
       <Footer />
     </main>
