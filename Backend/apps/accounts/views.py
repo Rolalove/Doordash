@@ -5,8 +5,11 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import login, logout
-
 from django.utils import timezone
+
+# Import for Swagger/OpenAPI documentation
+from drf_spectacular.utils import extend_schema, OpenApiExample, extend_schema_view, OpenApiParameter
+from drf_spectacular.types import OpenApiTypes
 
 from .models import User, UserProfile, SavedPaymentMethod, LoginHistory
 from .serializers import (
@@ -41,38 +44,60 @@ class AuthViewSet(viewsets.GenericViewSet):
     ViewSet for authentication endpoints
     """
     permission_classes = [AllowAny]
-    serializer_class = UserRegistrationSerializer  # Add default serializer
-    
+    serializer_class = UserRegistrationSerializer
+
     def get_serializer_class(self):
         """Return appropriate serializer based on action"""
         if self.action == 'login_user':
             return UserLoginSerializer
         return UserRegistrationSerializer
-    
+
+    @extend_schema(
+        summary='Register new user',
+        description='Create a new user account with email and password',
+        tags=['Authentication'],
+        request=UserRegistrationSerializer,
+        examples=[
+            OpenApiExample(
+                'Registration Example',
+                value={
+                    'username': 'johndoe',
+                    'email': 'john@example.com',
+                    'password': 'SecurePass123!',
+                    'password_confirm': 'SecurePass123!',
+                    'first_name': 'John',
+                    'last_name': 'Doe',
+                    'phone_number': '+234-800-1234567',
+                    'is_business_owner': False
+                }
+            )
+        ],
+        responses={
+            201: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'user': {'$ref': '#/components/schemas/UserDetail'},
+                    'access': {'type': 'string'},
+                    'refresh': {'type': 'string'},
+                }
+            }
+        }
+    )
     @action(detail=False, methods=['post'], url_path='register')
     def register(self, request):
         """
         Register a new user
         
         POST /api/auth/register/
-        {
-            "username": "johndoe",
-            "email": "john@example.com",
-            "password": "SecurePass123!",
-            "password_confirm": "SecurePass123!",
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone_number": "+2348001234567",
-            "is_business_owner": false
-        }
         """
         serializer = UserRegistrationSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        
+
         # Generate JWT tokens
         tokens = get_tokens_for_user(user)
-        
+
         # Log the registration as a login
         LoginHistory.objects.create(
             user=user,
@@ -80,37 +105,59 @@ class AuthViewSet(viewsets.GenericViewSet):
             user_agent=request.META.get('HTTP_USER_AGENT', ''),
             success=True
         )
-        
+
         return Response({
             'message': 'Registration successful!',
             'user': UserDetailSerializer(user).data,
             'access': tokens['access'],
             'refresh': tokens['refresh']
         }, status=status.HTTP_201_CREATED)
-    
+
+    @extend_schema(
+        summary='Login user',
+        description='Authenticate user and receive JWT tokens',
+        tags=['Authentication'],
+        request=UserLoginSerializer,
+        examples=[
+            OpenApiExample(
+                'Login Example',
+                value={
+                    'email': 'john@example.com',
+                    'password': 'SecurePass123!'
+                }
+            )
+        ],
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'user': {'$ref': '#/components/schemas/UserDetail'},
+                    'access': {'type': 'string'},
+                    'refresh': {'type': 'string'},
+                }
+            }
+        }
+    )
     @action(detail=False, methods=['post'], url_path='login')
     def login_user(self, request):
         """
         Login a user
         
         POST /api/auth/login/
-        {
-            "email": "john@example.com",
-            "password": "SecurePass123!"
-        }
         """
         serializer = UserLoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        
+
         user = serializer.validated_data['user']
-        
+
         # Update last login
         user.last_login = timezone.now()
         user.save(update_fields=['last_login'])
-        
+
         # Generate JWT tokens
         tokens = get_tokens_for_user(user)
-        
+
         # Log the login
         LoginHistory.objects.create(
             user=user,
@@ -118,17 +165,32 @@ class AuthViewSet(viewsets.GenericViewSet):
             user_agent=request.META.get('HTTP_USER_AGENT', ''),
             success=True
         )
-        
+
         # Django session login (optional)
         login(request, user)
-        
+
         return Response({
             'message': 'Login successful!',
             'user': UserDetailSerializer(user).data,
             'access': tokens['access'],
             'refresh': tokens['refresh']
         }, status=status.HTTP_200_OK)
-    
+
+    @extend_schema(
+        summary='Logout user',
+        description='Blacklist refresh token and log out the user. Requires the Refresh Token in the body.',
+        tags=['Authentication'],
+        request={
+            'application/json': {
+                'type': 'object',
+                'properties': {
+                    'refresh': {'type': 'string', 'description': 'The Refresh Token to blacklist'}
+                },
+                'required': ['refresh']
+            }
+        },
+        responses={200: {'description': 'Logout successful!'}}
+    )
     @action(detail=False, methods=['post'], url_path='logout', permission_classes=[IsAuthenticated])
     def logout_user(self, request):
         """
@@ -145,15 +207,98 @@ class AuthViewSet(viewsets.GenericViewSet):
                 token.blacklist()
         except Exception:
             pass
-        
+
         # Django session logout
         logout(request)
-        
+
         return Response({
             'message': 'Logout successful!'
         }, status=status.HTTP_200_OK)
 
 
+@extend_schema_view(
+    my_profile=extend_schema(
+        summary='Get Current User Profile',
+        description='Retrieve the full details of the currently authenticated user and their profile.',
+        tags=['User Profile'],
+        responses={200: UserDetailSerializer}
+    ),
+    update_basic_info=extend_schema(
+        summary='Update Basic User Info',
+        description='Update fields like first name, last name, and phone number. PATCH request.',
+        tags=['User Profile'],
+        request=UserUpdateSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'user': {'$ref': '#/components/schemas/UserDetail'}
+                }
+            }
+        }
+    ),
+    update_profile=extend_schema(
+        summary='Update Detailed Profile Info',
+        description='Update details on the UserProfile model like address and driver\'s license information. PATCH request.',
+        tags=['User Profile'],
+        request=UserProfileSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'profile': {'$ref': '#/components/schemas/UserProfile'}
+                }
+            }
+        }
+    ),
+    upload_license=extend_schema(
+        summary='Upload Driver\'s License Images',
+        description='Upload front and back images of the driver\'s license.',
+        tags=['User Profile'],
+        request={
+            'multipart/form-data': {
+                'type': 'object',
+                'properties': {
+                    'drivers_license_front': {'type': 'string', 'format': 'binary', 'description': 'Front image of the driver\'s license'},
+                    'drivers_license_back': {'type': 'string', 'format': 'binary', 'description': 'Back image of the driver\'s license'}
+                }
+            }
+        },
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'profile': {'$ref': '#/components/schemas/UserProfile'}
+                }
+            }
+        }
+    ),
+    change_password=extend_schema(
+        summary='Change Password',
+        description='Allows the authenticated user to change their password by providing the old password.',
+        tags=['User Profile'],
+        request=ChangePasswordSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'access': {'type': 'string', 'description': 'New Access Token'},
+                    'refresh': {'type': 'string', 'description': 'New Refresh Token'},
+                }
+            }
+        }
+    ),
+    login_history=extend_schema(
+        summary='Get Login History',
+        description='Retrieve the last 20 login attempts/sessions for the current user.',
+        tags=['User Profile'],
+        responses={200: LoginHistorySerializer(many=True)}
+    ),
+)
 class UserProfileViewSet(viewsets.GenericViewSet):
     """
     ViewSet for user profile management
@@ -181,11 +326,6 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         Update basic user info (name, phone)
         
         PATCH /api/profile/update-basic-info/
-        {
-            "first_name": "John",
-            "last_name": "Doe",
-            "phone_number": "+2348001234567"
-        }
         """
         serializer = UserUpdateSerializer(
             request.user,
@@ -206,14 +346,6 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         Update profile details
         
         PATCH /api/profile/update-profile/
-        {
-            "address_line1": "123 Main St",
-            "city": "Lagos",
-            "state": "Lagos",
-            "drivers_license_number": "LAG12345",
-            "drivers_license_state": "Lagos",
-            "drivers_license_expiry": "2026-12-31"
-        }
         """
         profile = request.user.profile
         serializer = UserProfileSerializer(
@@ -241,10 +373,6 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         
         POST /api/profile/upload-license/
         Content-Type: multipart/form-data
-        {
-            "drivers_license_front": <file>,
-            "drivers_license_back": <file>
-        }
         """
         profile = request.user.profile
         
@@ -267,11 +395,6 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         Change user password
         
         POST /api/profile/change-password/
-        {
-            "old_password": "OldPass123!",
-            "new_password": "NewPass123!",
-            "new_password_confirm": "NewPass123!"
-        }
         """
         serializer = ChangePasswordSerializer(
             data=request.data,
@@ -305,6 +428,81 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         return Response(serializer.data)
 
 
+@extend_schema_view(
+    list=extend_schema(
+        summary='List Saved Payment Methods',
+        description='Retrieve all saved payment methods for the authenticated user.',
+        tags=['Payments'],
+        responses={200: SavedPaymentMethodSerializer(many=True)},
+    ),
+    create=extend_schema(
+        summary='Add New Payment Method',
+        description='Create a new saved payment method entry. Requires payment gateway IDs.',
+        tags=['Payments'],
+        request=SavedPaymentMethodSerializer,
+        examples=[
+            OpenApiExample(
+                'Add Card Example',
+                value={
+                    "payment_type": "CARD",
+                    "card_last4": "4242",
+                    "card_brand": "Visa",
+                    "card_expiry_month": 12,
+                    "card_expiry_year": 2026,
+                    "nickname": "Personal Visa",
+                    "is_default": False,
+                    "gateway_customer_id": "cus_xxxxx",
+                    "gateway_payment_method_id": "pm_xxxxx"
+                }
+            )
+        ],
+        responses={
+            201: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'payment_method': {'$ref': '#/components/schemas/SavedPaymentMethod'}
+                }
+            }
+        }
+    ),
+    update=extend_schema(
+        summary='Update Payment Method',
+        description='Update details like nickname or default status for a specific payment method (full update).',
+        tags=['Payments'],
+        request=SavedPaymentMethodSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'payment_method': {'$ref': '#/components/schemas/SavedPaymentMethod'}
+                }
+            }
+        }
+    ),
+    partial_update=extend_schema(
+        summary='Partially Update Payment Method',
+        description='Update details like nickname or default status for a specific payment method (partial update).',
+        tags=['Payments'],
+        request=SavedPaymentMethodSerializer,
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'payment_method': {'$ref': '#/components/schemas/SavedPaymentMethod'}
+                }
+            }
+        }
+    ),
+    destroy=extend_schema(
+        summary='Delete Payment Method',
+        description='Remove a saved payment method. Prevents deleting the last method.',
+        tags=['Payments'],
+        responses={204: None}
+    ),
+)
 class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
     """
     ViewSet for managing saved payment methods
@@ -330,21 +528,10 @@ class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
         Add a new payment method
         
         POST /api/payments/
-        {
-            "payment_type": "CARD",
-            "card_last4": "4242",
-            "card_brand": "Visa",
-            "card_expiry_month": 12,
-            "card_expiry_year": 2026,
-            "nickname": "Personal Visa",
-            "is_default": false,
-            "gateway_customer_id": "cus_xxxxx",
-            "gateway_payment_method_id": "pm_xxxxx"
-        }
         """
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        payment_method = serializer.save()
+        payment_method = serializer.save(user=request.user)
         
         return Response({
             'message': 'Payment method added successfully!',
@@ -356,10 +543,6 @@ class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
         Update payment method (nickname, default status)
         
         PATCH /api/payments/{id}/
-        {
-            "nickname": "Work Card",
-            "is_default": true
-        }
         """
         payment_method = self.get_object()
         serializer = self.get_serializer(
@@ -387,9 +570,9 @@ class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
         if payment_method.is_default:
             other_methods = self.get_queryset().exclude(id=payment_method.id)
             if other_methods.exists():
-                # Set another as default
-                other_methods.first().is_default = True
-                other_methods.first().save()
+                first_other = other_methods.first()
+                first_other.is_default = True
+                first_other.save()
         
         payment_method.delete()
         
@@ -397,6 +580,20 @@ class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
             'message': 'Payment method deleted successfully!'
         }, status=status.HTTP_204_NO_CONTENT)
     
+    @extend_schema(
+        summary='Set as Default Payment',
+        description='Set a specific saved payment method as the default.',
+        tags=['Payments'],
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'payment_method': {'$ref': '#/components/schemas/SavedPaymentMethod'}
+                }
+            }
+        }
+    )
     @action(detail=True, methods=['post'], url_path='set-default')
     def set_default(self, request, pk=None):
         """
@@ -421,6 +618,15 @@ class SavedPaymentMethodViewSet(viewsets.ModelViewSet):
             'payment_method': SavedPaymentMethodSerializer(payment_method).data
         })
     
+    @extend_schema(
+        summary='Get Default Payment Method',
+        description='Retrieve the currently set default payment method.',
+        tags=['Payments'],
+        responses={
+            200: SavedPaymentMethodSerializer,
+            404: {'description': 'No default payment method set.'}
+        }
+    )
     @action(detail=False, methods=['get'], url_path='default')
     def get_default(self, request):
         """
