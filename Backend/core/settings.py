@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'django_filters',
     'corsheaders',
+    'drf_spectacular',
     'apps.cars',
     'apps.reservations',
     'apps.accounts',
@@ -84,6 +85,49 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',
+    ],
+
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Spectacular settings
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'AutoMate Car Rental API',
+    'DESCRIPTION': 'Complete API documentation for AutoMate - A modern car rental platform',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    
+    # Authentication
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SCHEMA_PATH_PREFIX': r'/api',
+    
+    # JWT Authentication
+    'SECURITY': [
+        {
+            'BearerAuth': []
+        }
+    ],
+    'SECURITY_DEFINITIONS': {
+        'BearerAuth': {
+            'type': 'http',
+            'scheme': 'bearer',
+            'bearerFormat': 'JWT',
+        }
+    },
+    
+    # Contact info
+    'CONTACT': {
+        'name': 'AutoMate API Support',
+        'email': 'automate128@gmail.com',
+    },
+    
+    # Tags
+    'TAGS': [
+        {'name': 'Authentication', 'description': 'User registration, login, and token management'},
+        {'name': 'Cars', 'description': 'Car listings and management'},
+        {'name': 'Reservations', 'description': 'Booking and reservation management'},
+        {'name': 'Profile', 'description': 'User profile and settings'},
+        {'name': 'Payments', 'description': 'Payment methods management'},
     ],
 }
 

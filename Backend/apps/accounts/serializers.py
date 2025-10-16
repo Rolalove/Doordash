@@ -4,6 +4,9 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from .models import User, UserProfile, SavedPaymentMethod, LoginHistory
 
+# drf-spectacular helpers (for explicit schema hints on SerializerMethodField)
+from drf_spectacular.utils import extend_schema_field, OpenApiTypes
+
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     """
@@ -177,7 +180,8 @@ class SavedPaymentMethodSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['created_at', 'updated_at']
     
-    def get_display_name(self, obj):
+    @extend_schema_field(OpenApiTypes.STR)
+    def get_display_name(self, obj) -> str:
         """Get display name for payment method"""
         if obj.nickname:
             return obj.nickname
