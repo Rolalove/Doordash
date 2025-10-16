@@ -102,7 +102,7 @@ class Reservation(models.Model):
     guest_access_token = models.CharField(
         max_length=64,
         blank=True,
-        unique=True,
+        unique=False,
         help_text="Secure token for guest to access reservation"
     )
     token_created_at = models.DateTimeField(
@@ -225,7 +225,7 @@ class Reservation(models.Model):
         
         # Update status timestamps
         if self.status == ReservationStatus.CONFIRMED and not self.confirmed_at:
-            self.confirmed_at = timezone.now()
+            self.confirmed_at = timezone.now() 
         elif self.status == ReservationStatus.CANCELLED and not self.cancelled_at:
             self.cancelled_at = timezone.now()
         elif self.status == ReservationStatus.COMPLETED and not self.completed_at:
