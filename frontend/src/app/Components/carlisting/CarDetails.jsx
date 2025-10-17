@@ -40,7 +40,7 @@ export default function CarDetails({ id }) {
         </div>
         <CarGallery
           images={
-            car.carImages || [
+            car.photos?.map((photo) => photo.image) || [
               "/camry.png",
               "/camry2.jpg",
               "/camry3.png",

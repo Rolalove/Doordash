@@ -156,8 +156,24 @@ export const AvailableCars = () => {
                 <CarCardSkeleton key={index} />
               ))}
             </div>
+          ) : filteredCars.length === 0 && !isLoading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-center text-[#717182]">
+              <h2 className="text-2xl font-semibold text-[#0A0A0A] mb-2">
+                No Cars Available
+              </h2>
+              <p className="text-sm mb-6 max-w-md">
+                We couldn't find any cars matching your search or filters. Try
+                adjusting your filters or check back later.
+              </p>
+              <button
+                onClick={handleClearFilters}
+                className="px-5 py-2.5 bg-[#030213] text-white rounded-md text-sm font-medium hover:bg-[#1a1a2e] transition-colors"
+              >
+                Clear Filters
+              </button>
+            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3 ">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3">
               {paginatedCars.map((car) => (
                 <CarCard key={car.id} {...car} onBookClick={handleBookClick} />
               ))}

@@ -12,7 +12,7 @@ export async function getCars() {
 
   const data = await response.json();
   // console.log("API response data:", data);
-  // console.log("Fetched cars:", data);
+  console.log("Fetched cars:", data);
   return data;
 }
 
@@ -32,6 +32,6 @@ export async function getCar(id) {
   }
 
   const data = await response.json();
-  // console.log("Fetched car:", data);
+  console.log("Fetched car:", data);
   return data;
 }
