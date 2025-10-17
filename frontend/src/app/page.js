@@ -1,17 +1,17 @@
 "use client";
-import { useState } from "react";
 import Navbar from "./components/navbar";
 import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
-import { AvailableCars } from "./components/carlisting/AvailableCars";
-
+import { AvailableCars } from "./Components/carlisting/AvailableCars";
 export default function Page() {
   return (
     <main>
       <Navbar />
       <Hero />
-      <AvailableCars />
+      <section id="available-cars">
+        <AvailableCars />
+      </section>
       <FAQ />
       <Footer />
     </main>

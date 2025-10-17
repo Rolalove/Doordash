@@ -1,15 +1,12 @@
 # apps/reservations/urls.py
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import ReservationViewSet, BusinessOwnerSettingsViewSet
+from .views import ReservationViewSet
 
 router = DefaultRouter()
-router.register(r'', ReservationViewSet, basename='reservation')
-router.register(r'owner-settings', BusinessOwnerSettingsViewSet, basename='owner-settings')
+router.register(r'', ReservationViewSet, basename='reservation')  # Empty string is correct
 
-urlpatterns = [
-    path('reservations/', include(router.urls)),
-]
+urlpatterns = router.urls
 
 # This generates the following endpoints:
 # 
