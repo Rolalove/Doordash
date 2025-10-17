@@ -8,54 +8,25 @@ import { Pagination } from "./Pagination";
 import { getCars, searchCars } from "@/app/lib/cars";
 import { CarCardSkeleton } from "../skeleton/CarCardSkeleton";
 
-export const AvailableCars = () => {
+export const AvailableCars = ({
+  initialSearchFilters = null,
+  onClearFilters,
+}) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage] = useState(6);
   const startIndex = (currentPage - 1) * itemsPerPage;
 
   const router = useRouter();
 
-  // State to hold search filters from sessionStorage
-  const [searchFilters, setSearchFilters] = useState(null);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const searchFilters = initialSearchFilters;
 
-  // Read search filters from sessionStorage on component mount AND when storage changes
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedFilters = sessionStorage.getItem("carSearchFilters");
-      if (storedFilters) {
-        const filters = JSON.parse(storedFilters);
-        setSearchFilters(filters);
-      }
-      setIsInitialized(true);
-    }
-
-    // Listen for custom event when filters are updated
-    const handleStorageUpdate = () => {
-      const storedFilters = sessionStorage.getItem("carSearchFilters");
-      if (storedFilters) {
-        const filters = JSON.parse(storedFilters);
-        setSearchFilters(filters);
-      }
-    };
-
-    window.addEventListener("carSearchUpdated", handleStorageUpdate);
-
-    return () => {
-      window.removeEventListener("carSearchUpdated", handleStorageUpdate);
-    };
-  }, []);
-
-  // Check if there are search filters
   const hasSearchFilters =
     searchFilters && (searchFilters.carType || searchFilters.location);
 
-  // Build query key that changes when filters change
   const queryKey = hasSearchFilters
     ? ["cars", "filtered", searchFilters.carType, searchFilters.location]
     : ["cars", "all"];
 
-  // Use searchCars if filters exist,else use getCars
   const { data: carsData, isLoading } = useQuery({
     queryKey: queryKey,
     queryFn: () => {
@@ -68,10 +39,8 @@ export const AvailableCars = () => {
       }
       return getCars();
     },
-    enabled: isInitialized, // Only run query after sessionStorage have been checked
   });
 
-  // Extract the results array from the API response
   const cars = carsData?.results || [];
 
   const handleBookClick = (id) => {
@@ -96,16 +65,16 @@ export const AvailableCars = () => {
       transmissions: [],
       price_per_day: [0, 200000],
     });
-    // Clear search filters from sessionStorage and state
-    if (typeof window !== "undefined") {
-      sessionStorage.removeItem("carSearchFilters");
+
+    if (onClearFilters) {
+      onClearFilters();
     }
-    setSearchFilters(null);
+
+    setCurrentPage(1);
   };
 
   const [sortOption, setSortOption] = useState("recommended");
 
-  // Filter cars using the correct API field names
   const filteredCars = cars.filter((car) => {
     // Convert price_per_day from string to number
     const pricePerDay = parseFloat(car.price_per_day);
@@ -153,9 +122,13 @@ export const AvailableCars = () => {
 
   const paginatedCars = sortedCars.slice(startIndex, startIndex + itemsPerPage);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters, searchFilters]);
+
   return (
-    <div className="px-4 ">
-      <div className="flex  ">
+    <div className="px-4">
+      <div className="flex">
         <FilterBar
           filters={filters}
           onFilterChange={handleFilterChange}
@@ -164,7 +137,7 @@ export const AvailableCars = () => {
           onClose={() => setIsFilterOpen(false)}
         />
 
-        <div className=" flex-1 md:px-4">
+        <div className="flex-1 md:px-4">
           <div className="flex flex-col md:flex-row md:justify-between md:items-center border-b border-[#0000001A] mb-4 py-3 gap-3">
             <h1 className="flex flex-col gap-1 text-[#0A0A0A] font-semibold text-2xl md:text-3xl">
               Available Cars
@@ -246,7 +219,7 @@ export const AvailableCars = () => {
                 <CarCardSkeleton key={index} />
               ))}
             </div>
-          ) : filteredCars.length === 0 && !isLoading ? (
+          ) : filteredCars.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center text-[#717182]">
               <h2 className="text-2xl font-semibold text-[#0A0A0A] mb-2">
                 No Cars Available
@@ -261,19 +234,6 @@ export const AvailableCars = () => {
               >
                 Clear Filters
               </button>
-          ) : paginatedCars.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500 text-lg mb-4">
-                No cars found matching your criteria
-              </p>
-              {hasSearchFilters && (
-                <button
-                  onClick={handleClearFilters}
-                  className="bg-[#030213] text-white px-6 py-2 rounded-md hover:bg-gray-800 transition"
-                >
-                  Clear Search & Show All Cars
-                </button>
-              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:grid-cols-3">
@@ -284,12 +244,15 @@ export const AvailableCars = () => {
           )}
         </div>
       </div>
-      <Pagination
-        currentPage={currentPage}
-        totalItems={filteredCars.length}
-        itemsPerPage={itemsPerPage}
-        onPageChange={setCurrentPage}
-      />
+
+      {filteredCars.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredCars.length}
+          itemsPerPage={itemsPerPage}
+          onPageChange={setCurrentPage}
+        />
+      )}
     </div>
   );
 };
