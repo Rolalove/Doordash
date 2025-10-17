@@ -126,6 +126,35 @@ const BookingPayment = ({ id }) => {
                 ${pricePerDay}
               </span>
               <span className="text-gray-400 text-sm">/day</span>
+        <div className="px-6 pb-6 space-y-4">
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Pickup Location
+            </label>
+            <div className="relative">
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="2"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                />
+              </svg>
+              <input
+                type="text"
+                placeholder="pickup location"
+                className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
+              />
             </div>
           </div>
 
@@ -158,6 +187,8 @@ const BookingPayment = ({ id }) => {
                   value={pickupLocation}
                   onChange={(e) => setPickupLocation(e.target.value)}
                   placeholder="Enter location"
+                  type="date"
+                  placeholder=""
                   className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
               </div>
@@ -296,6 +327,8 @@ const BookingPayment = ({ id }) => {
                   type="time"
                   value={pickupTime}
                   onChange={(e) => setPickupTime(e.target.value)}
+                  type="date"
+                  placeholder=""
                   className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
               </div>
@@ -317,6 +350,26 @@ const BookingPayment = ({ id }) => {
                   ${totalPrice.toFixed(2)}
                 </span>
               </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Pickup Time
+            </label>
+            <div className="relative">
+              <svg
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                strokeWidth="2"
+              >
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <input
+                type="time"
+                placeholder=""
+                className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
+              />
             </div>
 
             <div className="space-y-2 pt-2">
