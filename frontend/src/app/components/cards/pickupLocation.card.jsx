@@ -31,8 +31,15 @@ const PickupLocation = () => {
       </div>
 
       {/* Map Section */}
-      <div className="w-full h-64 bg-gray-100 flex items-center justify-center text-gray-500 rounded-xl mb-4">
-        Interactive map would be displayed here
+      <div>
+        <iframe
+          className="w-full h-64 bg-gray-100 flex items-center justify-center text-gray-500 rounded-xl mb-4"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.895219716438!2d3.362819374805993!3d6.534915393457865!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b8db09f0d4aa9%3A0xa92ca6ef71519e5b!2s9%20Bode%20Thomas%20St%2C%20Onipanu%2C%20Lagos%20102215%2C%20Lagos!5e0!3m2!1sen!2sng!4v1760639735467!5m2!1sen!2sng"
+          style={{ border: 0 }}
+          allowFullScreen=""
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+        ></iframe>
       </div>
 
       {/* Pickup Instructions */}
