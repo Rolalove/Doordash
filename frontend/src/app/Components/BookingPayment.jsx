@@ -15,7 +15,7 @@ const BookingPayment = () => {
 
         <div className="px-6 pb-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium mb-2">
               Pickup Location
             </label>
             <div className="relative">
@@ -39,7 +39,7 @@ const BookingPayment = () => {
               </svg>
               <input
                 type="text"
-                placeholder=""
+                placeholder="pickup location"
                 className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
               />
             </div>
@@ -64,7 +64,7 @@ const BookingPayment = () => {
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
                 <input
-                  type="text"
+                  type="date"
                   placeholder=""
                   className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
@@ -88,7 +88,7 @@ const BookingPayment = () => {
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
                 <input
-                  type="text"
+                  type="date"
                   placeholder=""
                   className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
                 />
@@ -112,7 +112,7 @@ const BookingPayment = () => {
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
               <input
-                type="text"
+                type="time"
                 placeholder=""
                 className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-lg text-sm border-0 focus:outline-none focus:ring-2 focus:ring-gray-900"
               />

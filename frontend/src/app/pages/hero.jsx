@@ -120,7 +120,7 @@ export default function Hero() {
               onChange={(e) =>
                 setFormData({ ...formData, carType: e.target.value })
               }
-              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400 appearance-none"
             >
               <option disabled={true} className="text-gray-400">
                 Select car type e.g SUV
@@ -145,7 +145,7 @@ export default function Hero() {
                 setFormData({ ...formData, location: e.target.value })
               }
               aria-label="Pickup Location"
-              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400"
+              className="w-full pl-8 pr-4 py-3 rounded-lg text-gray-500 focus:outline-gray-400 bg-[#F9FAFB] focus:ring-2 focus:ring-gray-400 appearance-none"
             >
               <option disabled={true} className="text-gray-400">
                 Pickup Location
@@ -166,7 +166,7 @@ export default function Hero() {
               <input
                 type="date"
                 name="date"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black appearance-none"
               />
             </div>
             <div className="flex flex-col">
@@ -176,7 +176,7 @@ export default function Hero() {
               <input
                 type="time"
                 name="time"
-                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black"
+                className="w-full rounded-lg p-3 text-sm bg-[#F9FAFB] text-black appearance-none"
               />
             </div>
           </div>
