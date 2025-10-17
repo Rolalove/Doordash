@@ -95,11 +95,38 @@ class UserDetailSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["email_verified", "date_joined", "last_login"]
 
-
 class UserUpdateSerializer(serializers.ModelSerializer):
+    """
+    Serializer for updating user details (profile updates).
+    Only allows updating fields that make sense for users to change.
+    """
     class Meta:
         model = User
-        fields = ["first_name", "last_name", "phone_number"]
+        fields = ["first_name", "last_name", "phone_number", "email"]
+        read_only_fields = ["email"]  # Optional: make email immutable if needed
+
+    def update(self, instance, validated_data):
+        # Update allowed fields
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        return instance
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    address = serializers.SerializerMethodField()
+
+    class Meta:
+        model = UserProfile
+        fields = [
+            'id', 'user', 'address', 'city', 'state', 'country',
+            'drivers_license_number', 'drivers_license_state',
+            'drivers_license_expiry', 'drivers_license_verified',
+        ]
+
+    def get_address(self, obj):
+        return f"{obj.address_line1} {obj.address_line2}".strip()
+
 
 
 class DriverInfoSerializer(serializers.ModelSerializer):
