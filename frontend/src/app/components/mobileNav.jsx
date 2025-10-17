@@ -3,16 +3,20 @@ import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
 import UserCard from "./userVerified";
+import Modal from "./ui/Modal";
+import Login from "../login/page";
+import AuthModalWrapper from "./modals/authModal";
 
 const MobileNav = () => {
   const [open, setOpen] = useState(false);
-  const [isAutheticated, setIsAutheticated] = useState(true);
+  const [openModal, setOpenModal] = useState(false);
+  const [isAutheticated, setIsAutheticated] = useState(false);
   const GuestMobileNavLink = [
     { name: "Manage booking", href: "bookings", icon: "icons/booking.svg" },
     { name: "Help", href: "help", icon: "icons/question.svg" },
   ];
   const MobileNavLinks = [
-    { name: "Our fleet", icon: "icons/fleet.svg", href: "link" },
+    { name: "Our fleet", icon: "icons/fleet.svg", href: "fleet" },
     { name: "Our offices", icon: "icons/office.svg", href: "link" },
     { name: "English", icon: "icons/globe.svg", href: "link" },
     {
@@ -24,10 +28,8 @@ const MobileNav = () => {
   ];
 
   const UserMobileNavLink = [
-    { name: "My bookings", icon: "icons/booking.svg", href: "link" },
-    { name: "Saved cars", icon: "icons/likes.svg", href: "link" },
-    { name: "Payment methods", icon: "icons/payment.svg", href: "link" },
-    { name: "Edit profile", icon: "icons/userEdit.svg", href: "link" },
+    { name: "My bookings", icon: "icons/booking.svg", href: "bookings" },
+    { name: "Edit profile", icon: "icons/userEdit.svg", href: "editprofile" },
   ];
   return (
     <>
@@ -56,7 +58,7 @@ const MobileNav = () => {
       )}
       {/* Sidebar Panel */}
       <aside
-        className={`fixed top-0 right-0 p-4 h-full w-72 overflow-auto bg-white z-[60] shadow-xl transform transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 right-0 p-4 h-full w-72 overflow-auto bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${
           open ? "translate-x-0" : "translate-x-full"
         } flex flex-col`}
       >
@@ -79,7 +81,7 @@ const MobileNav = () => {
         {isAutheticated ? (
           <UserCard />
         ) : (
-          <div className="m-4 bg-blue-50 rounded-lg p-4">
+          <div className="bg-blue-50 rounded-lg p-4">
             <h3 className="text-sm font-medium text-blue-900 mb-1">
               Log in to customize your experience
             </h3>
@@ -87,9 +89,9 @@ const MobileNav = () => {
               Create an account to secure your reservation and unlock member
               benefits
             </p>
-            <button className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700">
-              Log in
-            </button>
+            <AuthModalWrapper className="bg-blue-600 text-white w-full py-2 rounded-md text-sm font-medium hover:bg-blue-700">
+              Login
+            </AuthModalWrapper>
           </div>
         )}
 
@@ -134,7 +136,7 @@ const MobileNav = () => {
                 {link.name}
               </Link>
               <p className="pl-20 text-xs">
-                {link.bonus ? "+" + link.bonus : ""}
+                {link.bonus ? "+" + link.bonus + "⚡" : ""}
               </p>
             </div>
           ))}
@@ -147,6 +149,12 @@ const MobileNav = () => {
           </p>
         )}
       </aside>
+      {/* Login modal when login button is clicked */}
+      <div className="z-50">
+        <Modal isOpen={openModal} onClose={() => setOpenModal(false)}>
+          <Login onClose={() => setOpenModal(false)} />
+        </Modal>
+      </div>
     </>
   );
 };

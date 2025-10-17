@@ -1,423 +1,432 @@
 # apps/reservations/views.py
+import logging
+import traceback
+
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import OrderingFilter
+from django.db.models import Q
+from datetime import timedelta
+from decimal import Decimal
+
+# Import for Swagger/OpenAPI documentation
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter
+from drf_spectacular.types import OpenApiTypes
 
 from .models import (
     Reservation,
-    ReservationType,
     ReservationStatus,
+    ReservationType,
     BusinessOwnerSettings
 )
 from .serializers import (
-    ReservationListSerializer,
-    ReservationDetailSerializer,
     GuestReservationCreateSerializer,
     AccountHolderReservationCreateSerializer,
-    ReservationUpdateSerializer,
-    BusinessOwnerSettingsSerializer,
+    ReservationDetailSerializer,
+    ReservationListSerializer,
+    BusinessOwnerSettingsSerializer
 )
-from apps.cars.models import Car
+from .notifications import ReservationNotificationService
+
+logger = logging.getLogger(__name__)
 
 
-class ReservationPermission:
-    """Custom permission for reservations"""
-    
-    def has_permission(self, request, view):
-        # Allow read access to everyone
-        if request.method in ['GET', 'HEAD', 'OPTIONS']:
-            return True
-        
-        # POST for guest reservations (no auth needed)
-        if view.action == 'create_guest_reservation':
-            return True
-        
-        # Require authentication for other actions
-        return request.user and request.user.is_authenticated
-    
-    def has_object_permission(self, request, view, obj):
-        # Allow read access to everyone
-        if request.method in ['GET', 'HEAD', 'OPTIONS']:
-            return True
-        
-        # Car owner can manage reservations
-        if obj.car.owner == request.user:
-            return True
-        
-        # User can manage their own reservations
-        if obj.user == request.user:
-            return True
-        
-        return False
-
-
+@extend_schema_view(
+    list=extend_schema(
+        summary='List reservations (Account Holder)',
+        description='Get all reservations for the authenticated user.',
+        tags=['Reservations'],
+        responses={200: ReservationListSerializer(many=True)},
+    ),
+    create=extend_schema(
+        summary='Create firm reservation (Account Holder)',
+        description='Create a new firm reservation for the authenticated user.',
+        tags=['Reservations'],
+        request=AccountHolderReservationCreateSerializer,
+        responses={201: ReservationDetailSerializer},
+    ),
+    retrieve=extend_schema(
+        summary='Get reservation details',
+        description='Get detailed information about a specific reservation (owner only)',
+        tags=['Reservations'],
+        responses={200: ReservationDetailSerializer},
+    ),
+)
 class ReservationViewSet(viewsets.ModelViewSet):
     """
-    ViewSet for managing reservations
-    
-    Endpoints:
-    - GET /api/reservations/ - List all reservations (filtered by user)
-    - POST /api/reservations/ - Create firm reservation (account holders)
-    - GET /api/reservations/:id/ - Get reservation details
-    - PUT/PATCH /api/reservations/:id/ - Update reservation
-    - DELETE /api/reservations/:id/ - Cancel reservation
-    - POST /api/reservations/guest/ - Create guest reservation
-    - POST /api/reservations/:id/confirm/ - Confirm reservation
-    - POST /api/reservations/:id/cancel/ - Cancel reservation
-    - POST /api/reservations/:id/convert-to-firm/ - Convert guest to account holder
-    - GET /api/reservations/my-reservations/ - Get user's reservations
+    ViewSet for managing reservations.
+    Handles both guest (soft) and account holder (firm) reservations.
     """
     queryset = Reservation.objects.all()
-    permission_classes = [ReservationPermission]
-    filter_backends = [DjangoFilterBackend, OrderingFilter]
-    filterset_fields = ['status', 'reservation_type', 'car', 'user']
-    ordering_fields = ['created_at', 'start_date', 'total_price']
-    ordering = ['-created_at']
-    
+
+    def get_permissions(self):
+        """
+        Allow anyone to create guest reservations and access with token.
+        Require authentication for account holder reservations and claiming.
+        """
+        if self.action in ['create_guest', 'guest_access']:
+            return [AllowAny()]
+        return [IsAuthenticated()]
+
     def get_serializer_class(self):
         """Return appropriate serializer based on action"""
-        if self.action == 'list':
-            return ReservationListSerializer
-        elif self.action == 'retrieve':
-            return ReservationDetailSerializer
-        elif self.action in ['update', 'partial_update']:
-            return ReservationUpdateSerializer
-        elif self.action == 'create_guest_reservation':
+        if self.action == 'create_guest':
             return GuestReservationCreateSerializer
-        elif self.action == 'create':
+        elif self.action in ['create_account_holder', 'create']:
             return AccountHolderReservationCreateSerializer
-        return ReservationDetailSerializer
-    
+        elif self.action in ['retrieve', 'guest_access', 'claim_guest_reservation']:
+            return ReservationDetailSerializer
+        return ReservationListSerializer
+
     def get_queryset(self):
-        """Filter queryset based on user"""
-        queryset = Reservation.objects.all()
-        user = self.request.user
-        
-        # For guest-status and guest-cancel actions, show all (email verification happens in the action)
-        if self.action in ['guest_status', 'guest_cancel']:
-            return queryset
-        
-        # Admins see all
-        if user.is_authenticated and user.is_staff:
-            return queryset
-        
-        # Business owners see their car reservations
-        if user.is_authenticated:
-            from django.db import models as django_models
-            return queryset.filter(
-                django_models.Q(user=user) |  # User's own reservations
-                django_models.Q(car__owner=user)  # Reservations for their cars
-            ).distinct()
-        
-        # Guests see nothing in list view (must access by ID/email)
-        return queryset.none()
-    
-    def create(self, request, *args, **kwargs):
-        """Create firm reservation (account holders only)"""
-        if not request.user.is_authenticated:
-            return Response(
-                {'detail': 'Authentication required for firm reservations.'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
-        
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        reservation = serializer.save()
-        
-        return Response(
-            ReservationDetailSerializer(reservation).data,
-            status=status.HTTP_201_CREATED
-        )
-    
-    @action(detail=False, methods=['post'], permission_classes=[AllowAny])
-    def guest(self, request):
-        """Create guest (soft) reservation - no authentication required"""
-        serializer = GuestReservationCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        reservation = serializer.save()
-        
-        return Response(
-            ReservationDetailSerializer(reservation).data,
-            status=status.HTTP_201_CREATED
-        )
-    
-    @action(detail=True, methods=['get'], url_path='guest-status', permission_classes=[AllowAny])
-    def guest_status(self, request, pk=None):
         """
-        GET /api/reservations/:id/guest-status/?email=xxx
-        Check guest reservation status by ID and email
+        Filter reservations based on user authentication.
+        JWT authenticated users see their own reservations.
+        """
+        if self.request.user.is_authenticated:
+            return Reservation.objects.filter(
+                Q(user=self.request.user) |
+                Q(guest_email=self.request.user.email)
+            ).order_by('-created_at')
+        return Reservation.objects.none()
+
+    @extend_schema(
+        summary='Create guest reservation',
+        description='Create a soft reservation without authentication (24-hour hold). Returns a temporary access token via email.',
+        tags=['Reservations'],
+        request=GuestReservationCreateSerializer,
+        responses={201: ReservationDetailSerializer},
+    )
+    @action(detail=False, methods=['post'], permission_classes=[AllowAny], url_path='guest')
+    def create_guest(self, request):
+        """
+        Create a soft reservation without authentication.
+        Guest receives access token via email.
+
+        NO JWT REQUIRED - Public endpoint
+        """
+        try:
+            serializer = self.get_serializer(data=request.data)
+            
+            # ✅ Validation happens FIRST - raises ValidationError if invalid
+            serializer.is_valid(raise_exception=True)
+            
+            # ✅ Only save if validation passed
+            reservation = serializer.save()
+
+            # ✅ Send email with access token (non-critical, don't fail if this errors)
+            try:
+                ReservationNotificationService.send_guest_reservation_created(reservation)
+            except Exception as email_error:
+                logger.error(f"Failed to send email notification: {email_error}")
+                # Continue - email failure shouldn't break reservation creation
+
+            return Response(
+                ReservationDetailSerializer(reservation).data,
+                status=status.HTTP_201_CREATED
+            )
+
+        except ValidationError:
+            # ✅ Re-raise validation errors so DRF handles them properly (400 response)
+            raise
+        
+        except Exception as exc:
+            # ✅ Only catch unexpected server errors
+            logger.exception("Unexpected error in create_guest")
+
+            # Return debug details for development
+            return Response({
+                "error": "internal_server_error",
+                "exception_type": type(exc).__name__,
+                "detail": str(exc),
+                "traceback_last_lines": traceback.format_exc().splitlines()[-20:]
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @extend_schema(
+        summary='Create firm reservation (Account Holder)',
+        description='Create a new firm reservation for the authenticated user. This method is an alias to the core `create` method but explicitly shows its purpose.',
+        tags=['Reservations'],
+        request=AccountHolderReservationCreateSerializer,
+        responses={201: ReservationDetailSerializer},
+    )
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated], url_path='account-holder')
+    def create_account_holder(self, request):
+        """
+        Create a firm reservation for authenticated user.
+        May override conflicting soft reservations.
+
+        REQUIRES JWT TOKEN in Authorization header
+        """
+        serializer = self.get_serializer(
+            data=request.data,
+            context={'request': request}
+        )
+        serializer.is_valid(raise_exception=True)
+        reservation = serializer.save(user=request.user)
+
+        return Response(
+            ReservationDetailSerializer(reservation).data,
+            status=status.HTTP_201_CREATED
+        )
+
+    @extend_schema(
+        summary='Guest Reservation Access',
+        description='View reservation details using a secure guest token provided in the URL query parameter.',
+        tags=['Reservations'],
+        parameters=[
+            OpenApiParameter(
+                name='token',
+                type=OpenApiTypes.STR,
+                location=OpenApiParameter.QUERY,
+                description='The secure guest access token for the reservation.',
+                required=True,
+            )
+        ],
+        responses={
+            200: ReservationDetailSerializer,
+            403: {'description': 'Invalid or missing access token'},
+            410: {'description': 'Expired reservation link'}
+        },
+    )
+    @action(detail=True, methods=['get'], url_path='guest-access', permission_classes=[AllowAny])
+    def guest_access(self, request, pk=None):
+        """
+        View reservation details using secure guest token.
+
+        NO JWT REQUIRED - Token-based access
+
+        Usage: GET /api/reservations/{id}/guest-access/?token=xxx
         """
         reservation = self.get_object()
-        email = request.query_params.get('email', '').strip()
-        
-        if not email:
+        token = request.query_params.get('token', '').strip()
+
+        # Validate guest access token
+        if not token or reservation.guest_access_token != token:
             return Response(
-                {'detail': 'Email parameter is required.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Verify email matches
-        if reservation.guest_email.lower() != email.lower():
-            return Response(
-                {'detail': 'Email does not match this reservation.'},
+                {'detail': 'Invalid or missing access token'},
                 status=status.HTTP_403_FORBIDDEN
             )
-        
-        # Check if reservation is a guest reservation
-        if reservation.reservation_type != ReservationType.SOFT:
+
+        if not reservation.is_token_valid():
             return Response(
-                {'detail': 'This is not a guest reservation.'},
-                status=status.HTTP_400_BAD_REQUEST
+                {
+                    'detail': 'This reservation link has expired or is no longer accessible',
+                    'expired': True
+                },
+                status=status.HTTP_410_GONE
             )
-        
+
+        # Return reservation details
         return Response(ReservationDetailSerializer(reservation).data)
-    
-    @action(detail=True, methods=['delete'], url_path='guest-cancel', permission_classes=[AllowAny])
-    def guest_cancel(self, request, pk=None):
+
+    @extend_schema(
+        summary='Claim Guest Reservation',
+        description='Convert a guest (soft) reservation into an account-holder (firm) reservation after the user signs up. User must be authenticated and email must match the guest email.',
+        tags=['Reservations'],
+        request={
+            'application/json': {
+                'type': 'object',
+                'properties': {
+                    'reservation_id': {'type': 'integer'},
+                    'token': {'type': 'string', 'description': 'The guest access token'},
+                }
+            }
+        },
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'message': {'type': 'string'},
+                    'reservation': {'$ref': '#/components/schemas/ReservationDetail'}
+                }
+            }
+        },
+    )
+    @action(detail=False, methods=['post'], permission_classes=[IsAuthenticated], url_path='claim-guest')
+    def claim_guest_reservation(self, request):
         """
-        DELETE /api/reservations/:id/guest-cancel/?email=xxx
-        Cancel guest reservation by ID and email
+        Convert a guest reservation to firm after user signs up.
+        User must be authenticated via JWT and email must match.
+
+        REQUIRES JWT TOKEN
+
+        Body: {
+            "reservation_id": 123,
+            "token": "guest_access_token"
+        }
         """
-        reservation = self.get_object()
-        email = request.query_params.get('email', '').strip()
-        
-        if not email:
+        reservation_id = request.data.get('reservation_id')
+        token = request.data.get('token')
+
+        if not reservation_id or not token:
             return Response(
-                {'detail': 'Email parameter is required.'},
+                {'detail': 'reservation_id and token are required'},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
-        # Verify email matches
-        if reservation.guest_email.lower() != email.lower():
+
+        try:
+            reservation = Reservation.objects.get(id=reservation_id)
+        except Reservation.DoesNotExist:
             return Response(
-                {'detail': 'Email does not match this reservation.'},
+                {'detail': 'Reservation not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Validate token
+        if reservation.guest_access_token != token:
+            return Response(
+                {'detail': 'Invalid access token'},
                 status=status.HTTP_403_FORBIDDEN
             )
-        
-        # Check if it's a guest reservation
-        if reservation.reservation_type != ReservationType.SOFT:
+
+        # Check if user can claim (email must match)
+        if not reservation.can_be_converted_by(request.user.email):
             return Response(
-                {'detail': 'Only guest reservations can be cancelled this way.'},
+                {
+                    'detail': 'You cannot claim this reservation. Email does not match or reservation is expired.',
+                    'guest_email': reservation.guest_email,
+                    'your_email': request.user.email
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
-        # Check status
-        if reservation.status in [ReservationStatus.CANCELLED, ReservationStatus.COMPLETED]:
-            return Response(
-                {'detail': f'Cannot cancel reservation with status: {reservation.status}'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Check if cancellation is allowed
-        if not reservation.can_be_cancelled():
-            return Response(
-                {'detail': 'Cancellation deadline has passed.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Cancel the reservation
-        reservation.status = ReservationStatus.CANCELLED
-        reservation.save()
-        
+
+        # Convert to firm reservation
+        reservation.convert_to_firm(request.user)
+
+        # Send confirmation email
+        ReservationNotificationService.send_soft_to_firm_conversion(reservation)
+
         return Response(
             {
-                'detail': 'Reservation cancelled successfully.',
+                'message': 'Reservation successfully claimed',
                 'reservation': ReservationDetailSerializer(reservation).data
             },
             status=status.HTTP_200_OK
         )
-    
-    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
-    def my_reservations(self, request):
-        """Get current user's reservations"""
-        reservations = Reservation.objects.filter(user=request.user)
-        
-        # Apply filters
-        status_filter = request.query_params.get('status')
-        if status_filter:
-            reservations = reservations.filter(status=status_filter)
-        
-        # Paginate
-        page = self.paginate_queryset(reservations)
-        if page is not None:
-            serializer = ReservationListSerializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        
-        serializer = ReservationListSerializer(reservations, many=True)
-        return Response(serializer.data)
-    
-    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
-    def my_cars_reservations(self, request):
-        """Get reservations for user's cars (business owners)"""
-        reservations = Reservation.objects.filter(car__owner=request.user)
-        
-        # Apply filters
-        status_filter = request.query_params.get('status')
-        if status_filter:
-            reservations = reservations.filter(status=status_filter)
-        
-        car_filter = request.query_params.get('car')
-        if car_filter:
-            reservations = reservations.filter(car_id=car_filter)
-        
-        # Paginate
-        page = self.paginate_queryset(reservations)
-        if page is not None:
-            serializer = ReservationListSerializer(page, many=True)
-            return self.get_paginated_response(serializer.data)
-        
-        serializer = ReservationListSerializer(reservations, many=True)
-        return Response(serializer.data)
-    
-    @action(detail=True, methods=['post'])
-    def confirm(self, request, pk=None):
-        """Confirm a pending reservation"""
-        reservation = self.get_object()
-        
-        if reservation.status != ReservationStatus.PENDING:
-            return Response(
-                {'detail': f'Cannot confirm reservation with status: {reservation.status}'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Check if deposit is required and paid
-        try:
-            settings = reservation.car.owner.reservation_settings
-            if settings.require_deposit and not reservation.deposit_paid:
-                return Response(
-                    {'detail': 'Deposit must be paid before confirmation.'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-        except BusinessOwnerSettings.DoesNotExist:
-            pass
-        
-        reservation.status = ReservationStatus.CONFIRMED
-        reservation.save()
-        
-        return Response(ReservationDetailSerializer(reservation).data)
-    
-    @action(detail=True, methods=['post'])
+
+    @extend_schema(
+        summary='Cancel Reservation',
+        description='Cancel a specific reservation. User must be the owner (account holder or matching email).',
+        tags=['Reservations'],
+        responses={
+            200: {'description': 'Reservation cancelled successfully'},
+            400: {'description': 'Already cancelled'},
+            403: {'description': 'Permission denied'}
+        },
+    )
+    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
     def cancel(self, request, pk=None):
-        """Cancel a reservation"""
+        """
+        Cancel a reservation.
+        REQUIRES JWT TOKEN
+        """
         reservation = self.get_object()
-        
-        if reservation.status in [ReservationStatus.CANCELLED, ReservationStatus.COMPLETED]:
+
+        # Check if user owns this reservation
+        if reservation.user != request.user and reservation.guest_email != request.user.email:
             return Response(
-                {'detail': f'Cannot cancel reservation with status: {reservation.status}'},
+                {'detail': 'You do not have permission to cancel this reservation'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        if reservation.status in [ReservationStatus.CANCELLED, ReservationStatus.OVERRIDDEN]:
+            return Response(
+                {'detail': 'Reservation is already cancelled or overridden'},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
-        # Check if cancellation is allowed based on policy
-        if not reservation.can_be_cancelled():
-            return Response(
-                {'detail': 'Cancellation deadline has passed.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
+
         reservation.status = ReservationStatus.CANCELLED
         reservation.save()
-        
-        return Response(ReservationDetailSerializer(reservation).data)
-    
-    @action(detail=True, methods=['post'], permission_classes=[IsAuthenticated])
-    def convert_to_firm(self, request, pk=None):
-        """Convert guest soft reserve to firm reserve when user creates account"""
-        reservation = self.get_object()
-        
-        if reservation.reservation_type != ReservationType.SOFT:
-            return Response(
-                {'detail': 'Only soft reserves can be converted.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        if reservation.status != ReservationStatus.PENDING:
-            return Response(
-                {'detail': 'Only pending reservations can be converted.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        if reservation.is_expired:
-            return Response(
-                {'detail': 'Reservation has expired.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        # Verify user email matches guest email
-        if reservation.guest_email.lower() != request.user.email.lower():
-            return Response(
-                {'detail': 'Email does not match reservation.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-        
-        reservation.convert_to_firm(request.user)
-        
+
+        # Send cancellation email
+        ReservationNotificationService.send_reservation_cancelled(reservation)
+
         return Response(
-            ReservationDetailSerializer(reservation).data,
+            {'message': 'Reservation cancelled successfully'},
             status=status.HTTP_200_OK
         )
-    
-    @action(detail=True, methods=['get'], permission_classes=[AllowAny])
-    def check_status(self, request, pk=None):
-        """Check reservation status by ID and email (for guests)"""
-        reservation = self.get_object()
-        email = request.query_params.get('email')
-        
-        # If authenticated user, allow access
-        if request.user.is_authenticated:
-            if reservation.user == request.user or reservation.car.owner == request.user:
-                return Response(ReservationDetailSerializer(reservation).data)
-        
-        # For guests, verify email
-        if email and reservation.guest_email.lower() == email.lower():
-            return Response(ReservationDetailSerializer(reservation).data)
-        
-        return Response(
-            {'detail': 'Not authorized to view this reservation.'},
-            status=status.HTTP_403_FORBIDDEN
-        )
-    
-    def destroy(self, request, *args, **kwargs):
-        """Delete is same as cancel"""
-        return self.cancel(request, pk=kwargs.get('pk'))
 
+    @extend_schema(
+        summary='Get My Reservations',
+        description='Get all active reservations for the authenticated user, excluding cancelled and overridden ones.',
+        tags=['Reservations'],
+        responses={200: ReservationListSerializer(many=True)},
+    )
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated], url_path='my-reservations')
+    def my_reservations(self, request):
+        """
+        Get all reservations for authenticated user.
+        REQUIRES JWT TOKEN
+        """
+        reservations = Reservation.objects.filter(
+            Q(user=request.user) | Q(guest_email=request.user.email)
+        ).exclude(
+            status__in=[ReservationStatus.CANCELLED, ReservationStatus.OVERRIDDEN]
+        ).order_by('-start_date')
 
-class BusinessOwnerSettingsViewSet(viewsets.ModelViewSet):
-    """
-    ViewSet for managing business owner reservation settings
-    
-    Endpoints:
-    - GET /api/owner-settings/ - Get current user's settings
-    - POST /api/owner-settings/ - Create settings
-    - PUT/PATCH /api/owner-settings/:id/ - Update settings
-    """
-    queryset = BusinessOwnerSettings.objects.all()
-    serializer_class = BusinessOwnerSettingsSerializer
-    permission_classes = [IsAuthenticated]
-    
-    def get_queryset(self):
-        """Users can only see their own settings"""
-        if self.request.user.is_staff:
-            return BusinessOwnerSettings.objects.all()
-        return BusinessOwnerSettings.objects.filter(owner=self.request.user)
-    
-    def perform_create(self, serializer):
-        """Set owner to current user"""
-        serializer.save(owner=self.request.user)
-    
-    @action(detail=False, methods=['get'])
-    def my_settings(self, request):
-        """Get current user's settings"""
-        try:
-            settings = BusinessOwnerSettings.objects.get(owner=request.user)
-            serializer = self.get_serializer(settings)
-            return Response(serializer.data)
-        except BusinessOwnerSettings.DoesNotExist:
+        serializer = ReservationListSerializer(reservations, many=True)
+        return Response(serializer.data)
+
+    @extend_schema(
+        summary='Check Vehicle Availability',
+        description='Check if a specific vehicle is available for a given date range.',
+        tags=['Reservations'],
+        parameters=[
+            OpenApiParameter(name='vehicle_id', type=OpenApiTypes.INT, location=OpenApiParameter.QUERY, description='ID of the vehicle.'),
+            OpenApiParameter(name='start_date', type=OpenApiTypes.DATE, location=OpenApiParameter.QUERY, description='Start date (YYYY-MM-DD).'),
+            OpenApiParameter(name='end_date', type=OpenApiTypes.DATE, location=OpenApiParameter.QUERY, description='End date (YYYY-MM-DD).'),
+        ],
+        responses={
+            200: {
+                'type': 'object',
+                'properties': {
+                    'available': {'type': 'boolean', 'description': 'True if no firm conflicts exist.'},
+                    'firm_conflicts': {'type': 'integer', 'description': 'Count of conflicting firm reservations.'},
+                    'soft_conflicts': {'type': 'integer', 'description': 'Count of conflicting soft (guest) reservations.'},
+                    'soft_can_be_overridden': {'type': 'boolean', 'description': 'True if soft conflicts exist and can be overridden by a firm booking.'},
+                }
+            }
+        },
+    )
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated], url_path='check-availability')
+    def check_availability(self, request):
+        """
+        Check if a vehicle is available for given dates.
+        REQUIRES JWT TOKEN (optional - can be made public)
+
+        Query params:
+        - vehicle_id: int
+        - start_date: YYYY-MM-DD
+        - end_date: YYYY-MM-DD
+        """
+        vehicle_id = request.query_params.get('vehicle_id')
+        start_date = request.query_params.get('start_date')
+        end_date = request.query_params.get('end_date')
+
+        if not all([vehicle_id, start_date, end_date]):
             return Response(
-                {'detail': 'No settings found. Create settings first.'},
-                status=status.HTTP_404_NOT_FOUND
+                {'detail': 'vehicle_id, start_date, and end_date are required'},
+                status=status.HTTP_400_BAD_REQUEST
             )
+
+        # Check for conflicts
+        conflicts = Reservation.objects.filter(
+            vehicle_id=vehicle_id,
+            status__in=[ReservationStatus.PENDING, ReservationStatus.CONFIRMED],
+            start_date__lt=end_date,
+            end_date__gt=start_date
+        )
+
+        firm_conflicts = conflicts.filter(reservation_type=ReservationType.FIRM)
+        soft_conflicts = conflicts.filter(reservation_type=ReservationType.SOFT)
+
+        return Response({
+            'available': not firm_conflicts.exists(),
+            'firm_conflicts': firm_conflicts.count(),
+            'soft_conflicts': soft_conflicts.count(),
+            'soft_can_be_overridden': soft_conflicts.count() > 0
+        })
