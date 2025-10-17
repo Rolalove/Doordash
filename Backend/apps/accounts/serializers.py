@@ -15,14 +15,20 @@ from drf_spectacular.utils import extend_schema_field, OpenApiTypes
 # User & Profile Serializers
 # ----------------------------
 class UserProfileSerializer(serializers.ModelSerializer):
+    address = serializers.SerializerMethodField()
+
     class Meta:
         model = UserProfile
         fields = [
-            "id", "drivers_license_number", "drivers_license_state",
-            "date_of_birth", "drivers_license_front", "drivers_license_back",
-            "address"
+            'id', 'user', 'address', 'city', 'state', 'country',
+            'drivers_license_number', 'drivers_license_state',
+            'drivers_license_expiry', 'drivers_license_verified',
         ]
-        read_only_fields = ["id"]
+        read_only_fields = ['id', 'user']
+
+    def get_address(self, obj):
+        return f"{obj.address_line1 or ''} {obj.address_line2 or ''}".strip()
+
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -51,6 +57,12 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("password_confirm")
         password = validated_data.pop("password")
+
+        # Auto-generate username from email
+        email = validated_data.get("email")
+        username = email.split("@")[0] + str(User.objects.count() + 1)
+        validated_data["username"] = username
+
         user = User.objects.create_user(password=password, **validated_data)
         return user
 
