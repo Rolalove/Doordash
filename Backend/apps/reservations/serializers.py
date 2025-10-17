@@ -1,6 +1,8 @@
 # apps/reservations/serializers.py
 from rest_framework import serializers
 from django.utils import timezone
+from datetime import datetime, time as datetime_time, date as date_type
+from django.db.models import Q
 from .models import (
     Reservation, 
     ReservationStatus, 
@@ -105,7 +107,6 @@ class ReservationDetailSerializer(serializers.ModelSerializer):
     can_cancel = serializers.SerializerMethodField()
     status_history = ReservationStatusHistorySerializer(many=True, read_only=True)
     
-    # 🆕 Include token-related fields for authenticated viewing
     guest_access_url = serializers.SerializerMethodField()
     signup_url = serializers.SerializerMethodField()
     
@@ -216,30 +217,34 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
     
     def validate(self, data):
         """Validate reservation data"""
-        from datetime import datetime, time as datetime_time
+        import logging
+        logger = logging.getLogger(__name__)
         
         start_date = data['start_date']
         end_date = data['end_date']
         pickup_time = data.get('pickup_time')
         return_time = data.get('return_time')
         
-        # Convert dates to datetime objects for proper comparison
-        # Combine with times if provided, otherwise use start/end of day
-        if isinstance(start_date, datetime):
-            start_datetime = start_date
-        else:
-            # It's a date object, convert to datetime
+        # Convert to datetime for comparison (handle both date and datetime input)
+        if isinstance(start_date, date_type) and not isinstance(start_date, datetime):
             time_to_use = pickup_time if pickup_time else datetime_time(0, 0)
             start_datetime = datetime.combine(start_date, time_to_use)
-            start_datetime = timezone.make_aware(start_datetime, timezone.get_current_timezone())
-        
-        if isinstance(end_date, datetime):
-            end_datetime = end_date
+            if timezone.is_naive(start_datetime):
+                start_datetime = timezone.make_aware(start_datetime)
         else:
-            # It's a date object, convert to datetime
+            start_datetime = start_date
+            if timezone.is_naive(start_datetime):
+                start_datetime = timezone.make_aware(start_datetime)
+        
+        if isinstance(end_date, date_type) and not isinstance(end_date, datetime):
             time_to_use = return_time if return_time else datetime_time(23, 59, 59)
             end_datetime = datetime.combine(end_date, time_to_use)
-            end_datetime = timezone.make_aware(end_datetime, timezone.get_current_timezone())
+            if timezone.is_naive(end_datetime):
+                end_datetime = timezone.make_aware(end_datetime)
+        else:
+            end_datetime = end_date
+            if timezone.is_naive(end_datetime):
+                end_datetime = timezone.make_aware(end_datetime)
         
         # Validate dates
         if end_datetime <= start_datetime:
@@ -247,33 +252,45 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
                 'end_date': 'End date must be after start date.'
             })
         
-        # Compare with current time (not just date)
-        if start_datetime < timezone.now():
+        now = timezone.now()
+        if start_datetime < now:
             raise serializers.ValidationError({
                 'start_date': 'Start date cannot be in the past.'
             })
         
-        # Check car availability using datetime comparison
+        # Check car availability
         car = data['car']
         
-        # Check for conflicting confirmed reservations
+        # DEBUG LOGGING
+        logger.error(f"=== VALIDATION DEBUG ===")
+        logger.error(f"Car ID: {car.id}")
+        logger.error(f"Request: {start_datetime} to {end_datetime}")
+        
+        # Check ALL reservations first
+        all_reservations = Reservation.objects.filter(car=car)
+        logger.error(f"Total reservations for car: {all_reservations.count()}")
+        for res in all_reservations:
+            logger.error(f"  Existing: #{res.id} {res.start_date} to {res.end_date} Status={res.status}")
+        
+        # Check for conflicts
         conflicting = Reservation.objects.filter(
             car=car,
             status__in=[ReservationStatus.CONFIRMED, ReservationStatus.PENDING],
-            start_date__lt=end_datetime,  # Now comparing datetime with datetime
-            end_date__gt=start_datetime    # Now comparing datetime with datetime
+        ).filter(
+            Q(start_date__lt=end_datetime, end_date__gt=start_datetime) |
+            Q(start_date__lte=start_date, end_date__gte=end_date)
         ).exclude(
             status=ReservationStatus.EXPIRED
         )
+        
+        logger.error(f"Conflicting reservations: {conflicting.count()}")
+        for conf in conflicting:
+            logger.error(f"  CONFLICT: #{conf.id} {conf.start_date} to {conf.end_date}")
         
         if conflicting.exists():
             raise serializers.ValidationError({
                 'dates': 'Car is not available for the selected dates.'
             })
-        
-        # Store the datetime objects back (Django will handle the conversion)
-        data['start_date'] = start_datetime
-        data['end_date'] = end_datetime
         
         return data
     
@@ -281,7 +298,6 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
         """Create soft reservation"""
         car = validated_data['car']
         
-        # Set reservation type and pricing
         validated_data['reservation_type'] = ReservationType.SOFT
         validated_data['status'] = ReservationStatus.PENDING
         validated_data['price_per_day'] = car.price_per_day
@@ -289,9 +305,14 @@ class GuestReservationCreateSerializer(serializers.ModelSerializer):
         
         reservation = Reservation.objects.create(**validated_data)
         
-        # 🆕 SEND NOTIFICATION EMAIL
-        from .notifications import ReservationNotificationService
-        ReservationNotificationService.send_guest_reservation_created(reservation)
+        # Send email notification
+        try:
+            from .notifications import ReservationNotificationService
+            ReservationNotificationService.send_guest_reservation_created(reservation)
+        except Exception as e:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.error(f"Failed to send notification: {e}")
         
         return reservation
 
@@ -318,27 +339,31 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
     
     def validate(self, data):
         """Validate reservation data"""
-        from datetime import datetime, time as datetime_time
-        
         start_date = data['start_date']
         end_date = data['end_date']
         pickup_time = data.get('pickup_time')
         return_time = data.get('return_time')
         
-        # Convert dates to datetime objects for proper comparison
-        if isinstance(start_date, datetime):
-            start_datetime = start_date
-        else:
+        # Convert to datetime
+        if isinstance(start_date, date_type) and not isinstance(start_date, datetime):
             time_to_use = pickup_time if pickup_time else datetime_time(0, 0)
             start_datetime = datetime.combine(start_date, time_to_use)
-            start_datetime = timezone.make_aware(start_datetime, timezone.get_current_timezone())
-        
-        if isinstance(end_date, datetime):
-            end_datetime = end_date
+            if timezone.is_naive(start_datetime):
+                start_datetime = timezone.make_aware(start_datetime)
         else:
+            start_datetime = start_date
+            if timezone.is_naive(start_datetime):
+                start_datetime = timezone.make_aware(start_datetime)
+        
+        if isinstance(end_date, date_type) and not isinstance(end_date, datetime):
             time_to_use = return_time if return_time else datetime_time(23, 59, 59)
             end_datetime = datetime.combine(end_date, time_to_use)
-            end_datetime = timezone.make_aware(end_datetime, timezone.get_current_timezone())
+            if timezone.is_naive(end_datetime):
+                end_datetime = timezone.make_aware(end_datetime)
+        else:
+            end_datetime = end_date
+            if timezone.is_naive(end_datetime):
+                end_datetime = timezone.make_aware(end_datetime)
         
         # Validate dates
         if end_datetime <= start_datetime:
@@ -346,19 +371,21 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
                 'end_date': 'End date must be after start date.'
             })
         
-        if start_datetime < timezone.now():
+        now = timezone.now()
+        if start_datetime < now:
             raise serializers.ValidationError({
                 'start_date': 'Start date cannot be in the past.'
             })
         
         car = data['car']
         
-        # Check for conflicting CONFIRMED reservations
+        # Check for confirmed conflicts
         confirmed_conflicts = Reservation.objects.filter(
             car=car,
             status=ReservationStatus.CONFIRMED,
-            start_date__lt=end_datetime,
-            end_date__gt=start_datetime
+        ).filter(
+            Q(start_date__lt=end_datetime, end_date__gt=start_datetime) |
+            Q(start_date__lte=start_date, end_date__gte=end_date)
         )
         
         if confirmed_conflicts.exists():
@@ -371,8 +398,9 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
             car=car,
             reservation_type=ReservationType.SOFT,
             status=ReservationStatus.PENDING,
-            start_date__lt=end_datetime,
-            end_date__gt=start_datetime
+        ).filter(
+            Q(start_date__lt=end_datetime, end_date__gt=start_datetime) |
+            Q(start_date__lte=start_date, end_date__gte=end_date)
         )
         
         if soft_conflicts.exists():
@@ -393,14 +421,10 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
             
             data['_soft_conflicts'] = soft_conflicts
         
-        # Store datetime objects
-        data['start_date'] = start_datetime
-        data['end_date'] = end_datetime
-        
         return data
     
     def create(self, validated_data):
-        """Create firm reservation and override soft reserves if needed"""
+        """Create firm reservation"""
         validated_data.pop('override_soft_reserve', None)
         soft_conflicts = validated_data.pop('_soft_conflicts', None)
         
@@ -416,123 +440,29 @@ class AccountHolderReservationCreateSerializer(serializers.ModelSerializer):
         reservation = Reservation.objects.create(**validated_data)
         
         if soft_conflicts:
-            from .notifications import ReservationNotificationService
-            
-            for soft_reserve in soft_conflicts:
-                soft_reserve.status = ReservationStatus.OVERRIDDEN
-                soft_reserve.save()
+            try:
+                from .notifications import ReservationNotificationService
                 
-                ReservationStatusHistory.objects.create(
-                    reservation=soft_reserve,
-                    old_status=ReservationStatus.PENDING,
-                    new_status=ReservationStatus.OVERRIDDEN,
-                    changed_by=user,
-                    notes=f"Overridden by firm reservation #{reservation.id}"
-                )
-                
-                ReservationNotificationService.send_guest_reservation_overridden(
-                    soft_reservation=soft_reserve,
-                    firm_reservation=reservation
-                )
-        
-        return reservation
-
-
-class GuestReservationCreateSerializer(serializers.ModelSerializer):
-    """Serializer for creating guest (soft) reservations"""
-    
-    class Meta:
-        model = Reservation
-        fields = [
-            'car',
-            'guest_name',
-            'guest_email',
-            'guest_phone',
-            'start_date',
-            'end_date',
-            'pickup_time',
-            'return_time',
-            'special_requests',
-        ]
-    
-    def validate(self, data):
-        """Validate reservation data"""
-        from datetime import datetime, time as datetime_time
-        
-        start_date = data['start_date']
-        end_date = data['end_date']
-        pickup_time = data.get('pickup_time')
-        return_time = data.get('return_time')
-        
-        # Convert dates to datetime objects for proper comparison
-        # Combine with times if provided, otherwise use start/end of day
-        if isinstance(start_date, datetime):
-            start_datetime = start_date
-        else:
-            # It's a date object, convert to datetime
-            time_to_use = pickup_time if pickup_time else datetime_time(0, 0)
-            start_datetime = datetime.combine(start_date, time_to_use)
-            start_datetime = timezone.make_aware(start_datetime, timezone.get_current_timezone())
-        
-        if isinstance(end_date, datetime):
-            end_datetime = end_date
-        else:
-            # It's a date object, convert to datetime
-            time_to_use = return_time if return_time else datetime_time(23, 59, 59)
-            end_datetime = datetime.combine(end_date, time_to_use)
-            end_datetime = timezone.make_aware(end_datetime, timezone.get_current_timezone())
-        
-        # Validate dates
-        if end_datetime <= start_datetime:
-            raise serializers.ValidationError({
-                'end_date': 'End date must be after start date.'
-            })
-        
-        # Compare with current time (not just date)
-        if start_datetime < timezone.now():
-            raise serializers.ValidationError({
-                'start_date': 'Start date cannot be in the past.'
-            })
-        
-        # Check car availability using datetime comparison
-        car = data['car']
-        
-        # Check for conflicting confirmed reservations
-        conflicting = Reservation.objects.filter(
-            car=car,
-            status__in=[ReservationStatus.CONFIRMED, ReservationStatus.PENDING],
-            start_date__lt=end_datetime,  # Now comparing datetime with datetime
-            end_date__gt=start_datetime    # Now comparing datetime with datetime
-        ).exclude(
-            status=ReservationStatus.EXPIRED
-        )
-        
-        if conflicting.exists():
-            raise serializers.ValidationError({
-                'dates': 'Car is not available for the selected dates.'
-            })
-        
-        # Store the datetime objects back (Django will handle the conversion)
-        data['start_date'] = start_datetime
-        data['end_date'] = end_datetime
-        
-        return data
-    
-    def create(self, validated_data):
-        """Create soft reservation"""
-        car = validated_data['car']
-        
-        # Set reservation type and pricing
-        validated_data['reservation_type'] = ReservationType.SOFT
-        validated_data['status'] = ReservationStatus.PENDING
-        validated_data['price_per_day'] = car.price_per_day
-        validated_data['deposit_amount'] = car.deposit_amount
-        
-        reservation = Reservation.objects.create(**validated_data)
-        
-        # 🆕 SEND NOTIFICATION EMAIL
-        from .notifications import ReservationNotificationService
-        ReservationNotificationService.send_guest_reservation_created(reservation)
+                for soft_reserve in soft_conflicts:
+                    soft_reserve.status = ReservationStatus.OVERRIDDEN
+                    soft_reserve.save()
+                    
+                    ReservationStatusHistory.objects.create(
+                        reservation=soft_reserve,
+                        old_status=ReservationStatus.PENDING,
+                        new_status=ReservationStatus.OVERRIDDEN,
+                        changed_by=user,
+                        notes=f"Overridden by firm reservation #{reservation.id}"
+                    )
+                    
+                    ReservationNotificationService.send_guest_reservation_overridden(
+                        soft_reservation=soft_reserve,
+                        firm_reservation=reservation
+                    )
+            except Exception as e:
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.error(f"Failed to process conflicts: {e}")
         
         return reservation
 
@@ -557,10 +487,8 @@ class ReservationUpdateSerializer(serializers.ModelSerializer):
         old_status = instance.status
         new_status = validated_data.get('status', old_status)
         
-        # Update instance
         instance = super().update(instance, validated_data)
         
-        # Track status change
         if old_status != new_status:
             user = self.context['request'].user if 'request' in self.context else None
             ReservationStatusHistory.objects.create(
