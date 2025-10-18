@@ -2,6 +2,7 @@ from rest_framework import serializers
 from .models import Car, CarPhoto, CarAvailabilityBlock
 from django.utils import timezone
 
+
 class CarPhotoSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
 
@@ -13,9 +14,12 @@ class CarPhotoSerializer(serializers.ModelSerializer):
     def get_image(self, obj):
         request = self.context.get('request')
         if obj.image:
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
+            try:
+                if request:
+                    return request.build_absolute_uri(obj.image.url)
+                return obj.image.url
+            except Exception:
+                return None
         return None
 
 
@@ -29,7 +33,7 @@ class CarAvailabilityBlockSerializer(serializers.ModelSerializer):
 class CarListSerializer(serializers.ModelSerializer):
     """Lightweight serializer for list views"""
     primary_photo = serializers.SerializerMethodField()
-    owner_name = serializers.CharField(source='owner.get_full_name', read_only=True)
+    owner_name = serializers.SerializerMethodField()
     
     class Meta:
         model = Car
@@ -40,13 +44,27 @@ class CarListSerializer(serializers.ModelSerializer):
             'city', 'state', 'pickup_address'
         ]
     
+    def get_owner_name(self, obj):
+        """Safely get owner name"""
+        try:
+            if obj.owner:
+                full_name = obj.owner.get_full_name()
+                return full_name if full_name else obj.owner.username
+            return "Unknown"
+        except Exception:
+            return "Unknown"
+    
     def get_primary_photo(self, obj):
-        primary = obj.photos.filter(is_primary=True).first()
-        if primary:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(primary.image.url)
-            return primary.image.url
+        """Safely get primary photo"""
+        try:
+            primary = obj.photos.filter(is_primary=True).first()
+            if primary and primary.image:
+                request = self.context.get('request')
+                if request:
+                    return request.build_absolute_uri(primary.image.url)
+                return primary.image.url
+        except Exception:
+            pass
         return None
 
 
@@ -57,6 +75,7 @@ class CarDetailSerializer(serializers.ModelSerializer):
         write_only=True,
         required=False
     )
+    owner_name = serializers.SerializerMethodField(read_only=True)
 
     class Meta:
         model = Car
@@ -64,9 +83,21 @@ class CarDetailSerializer(serializers.ModelSerializer):
             'id', 'make', 'model', 'year', 'car_type', 'color',
             'license_plate', 'vin', 'seats', 'transmission', 'fuel_type',
             'price_per_day', 'deposit_amount', 'status', 'is_active',
-            'owner', 'photos', 'uploaded_photos'
+            'owner', 'owner_name', 'pickup_address', 'city', 'state', 
+            'zip_code', 'latitude', 'longitude', 'description', 'rules',
+            'mileage', 'photos', 'uploaded_photos', 'created_at', 'updated_at'
         ]
-        read_only_fields = ['id', 'owner']
+        read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
+
+    def get_owner_name(self, obj):
+        """Safely get owner name"""
+        try:
+            if obj.owner:
+                full_name = obj.owner.get_full_name()
+                return full_name if full_name else obj.owner.username
+            return "Unknown"
+        except Exception:
+            return "Unknown"
 
     def create(self, validated_data):
         uploaded_photos = validated_data.pop('uploaded_photos', [])
@@ -96,6 +127,7 @@ class CarDetailSerializer(serializers.ModelSerializer):
             )
 
         return instance
+
 
 class CarAvailabilityCheckSerializer(serializers.Serializer):
     """Serializer for checking car availability"""
