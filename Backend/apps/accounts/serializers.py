@@ -30,7 +30,6 @@ class UserProfileSerializer(serializers.ModelSerializer):
         return f"{obj.address_line1 or ''} {obj.address_line2 or ''}".strip()
 
 
-
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
@@ -53,16 +52,39 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"password": "Passwords don't match."})
         return attrs
 
+    def validate_email(self, value):
+        """Ensure email is unique (case-insensitive)."""
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value.lower()
+
     @transaction.atomic
     def create(self, validated_data):
         validated_data.pop("password_confirm")
         password = validated_data.pop("password")
-        # Create the user
-        user = User.objects.create_user(password=password, **validated_data)
-        # Create an empty profile automatically
-        UserProfile.objects.create(user=user)
+        
+        # Generate username from email
+        email = validated_data.get('email')
+        username = email.split('@')[0].lower()
+        
+        # Ensure username is unique
+        base_username = username
+        counter = 1
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+        
+        # Create the user with username
+        user = User.objects.create_user(
+            username=username,
+            email=validated_data.get('email'),
+            password=password,
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+            phone_number=validated_data.get('phone_number', '')
+        )
+        
         return user
-
 
 
 class UserLoginSerializer(serializers.Serializer):
@@ -105,6 +127,7 @@ class UserDetailSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["email_verified", "date_joined", "last_login"]
 
+
 class UserUpdateSerializer(serializers.ModelSerializer):
     """
     Serializer for updating user details (profile updates).
@@ -121,22 +144,6 @@ class UserUpdateSerializer(serializers.ModelSerializer):
             setattr(instance, attr, value)
         instance.save()
         return instance
-
-
-class UserProfileSerializer(serializers.ModelSerializer):
-    address = serializers.SerializerMethodField()
-
-    class Meta:
-        model = UserProfile
-        fields = [
-            'id', 'user', 'address', 'city', 'state', 'country',
-            'drivers_license_number', 'drivers_license_state',
-            'drivers_license_expiry', 'drivers_license_verified',
-        ]
-
-    def get_address(self, obj):
-        return f"{obj.address_line1} {obj.address_line2}".strip()
-
 
 
 class DriverInfoSerializer(serializers.ModelSerializer):
@@ -156,10 +163,6 @@ class DriverInfoSerializer(serializers.ModelSerializer):
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
         instance.save()
-        try:
-            instance.mark_profile_completed()
-        except Exception:
-            pass
         return instance
 
 
