@@ -5,6 +5,10 @@ Django settings for core project.
 from pathlib import Path
 from datetime import timedelta
 import os
+import cloudinary
+import cloudinary.uploader
+import cloudinary.api
+
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -37,6 +41,8 @@ INSTALLED_APPS = [
     'apps.accounts.apps.AccountsConfig',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
+    'cloudinary',
+    'cloudinary_storage',
 ]
 
 MIDDLEWARE = [
@@ -72,6 +78,14 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': 'dmdt0awa4',
+    'API_KEY': '592349796442763',
+    'API_SECRET': 'ZB9No_t3ehGcIW2b-7uAi1UUgaE'
+}
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 # Spectacular (API Documentation) Settings
 SPECTACULAR_SETTINGS = {
