@@ -11,7 +11,7 @@ export const TabList = () => {
 
   return (
     <>
-      <div className="bg-[#ECECF0] grid  grid-cols-4 mb-6 rounded-full px-1 py-1 ">
+      <div className="bg-[#ECECF0] grid grid-cols-4 mb-6 rounded-full px-1 py-1  ">
         <Tab
           className="border-b-2 border-[#FDC700]"
           label="Features"

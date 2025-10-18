@@ -9,6 +9,8 @@ import CompleteReservation from "./CompleteReservation";
 import BookingSummary from "./BookingSummmary";
 import SoftReserveModal from "./modals/softreserve.modal";
 import Modal from "./ui/Modal";
+import { TbCurrencyNaira } from "react-icons/tb";
+import { BookingPaymentSkeleton } from "./skeleton/BookingPaymentSkeleton";
 
 const BookingPayment = ({ id }) => {
   const [pickupDate, setPickupDate] = useState(null);
@@ -31,17 +33,18 @@ const BookingPayment = ({ id }) => {
   });
 
   if (isLoading) {
-    return (
-      <div className="border border-[#E5E5E5] rounded-xl p-6 flex items-center justify-center">
-        <p>Loading...</p>
-      </div>
-    );
+    return <BookingPaymentSkeleton />;
   }
 
   if (error) {
     return (
       <div className="border border-[#E5E5E5] rounded-xl p-6 flex items-center justify-center">
-        <p>Error loading car details</p>
+        <div className="text-center">
+          <p className="text-red-600 font-medium mb-1">Error</p>
+          <p className="text-sm text-gray-600">
+            Failed to load booking details
+          </p>
+        </div>
       </div>
     );
   }
@@ -121,10 +124,11 @@ const BookingPayment = ({ id }) => {
       <div className="border border-[#E5E5E5] rounded-xl">
         <div className="p-6 pb-4">
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-gray-900">
-              ${pricePerDay}
-            </span>
-            <span className="text-gray-400 text-sm">/day</span>
+            <div className="text-3xl font-bold text-gray-900 flex items-end">
+              <TbCurrencyNaira size={30} className="flex-shrink-0" />
+              <p>{pricePerDay}</p>
+            </div>
+            <div className="text-gray-400 text-sm">/day</div>
           </div>
         </div>
 
@@ -302,15 +306,17 @@ const BookingPayment = ({ id }) => {
                 Daily rate ({numberOfDays} {numberOfDays === 1 ? "day" : "days"}
                 )
               </span>
-              <span className="font-medium text-gray-900">
-                ${totalPrice.toFixed(2)}
-              </span>
+              <div className="font-medium text-gray-900 flex items-center ">
+                <TbCurrencyNaira size={18} />
+                {totalPrice.toFixed(2)}
+              </div>
             </div>
             <div className="border-t border-gray-200 pt-3 flex justify-between">
               <span className="font-semibold text-gray-900">Total</span>
-              <span className="font-bold text-lg text-gray-900">
-                ${totalPrice.toFixed(2)}
-              </span>
+              <div className="font-bold text-lg text-gray-900 flex items-center">
+                <TbCurrencyNaira size={18} />
+                {totalPrice.toFixed(2)}
+              </div>
             </div>
           </div>
 
