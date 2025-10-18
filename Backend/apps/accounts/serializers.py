@@ -57,14 +57,12 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop("password_confirm")
         password = validated_data.pop("password")
-
-        # Auto-generate username from email
-        email = validated_data.get("email")
-        username = email.split("@")[0] + str(User.objects.count() + 1)
-        validated_data["username"] = username
-
+        # Create the user
         user = User.objects.create_user(password=password, **validated_data)
+        # Create an empty profile automatically
+        UserProfile.objects.create(user=user)
         return user
+
 
 
 class UserLoginSerializer(serializers.Serializer):
