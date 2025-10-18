@@ -73,8 +73,8 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
             </div>
             <div className="text-right">
               <p className="text-sm text-[#717182] mb-1">Total</p>
-              <p className="text-xl font-semibold text-[#0A0A0A]">
-                <TbCurrencyNaira size={18} />
+              <p className="text-xl font-semibold text-[#0A0A0A] flex items-center">
+                <TbCurrencyNaira size={22} />
                 {bookingData?.total_price?.toFixed(2) || "0.00"}
               </p>
             </div>

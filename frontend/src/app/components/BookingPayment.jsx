@@ -334,35 +334,35 @@ const BookingPayment = ({ id }) => {
         </div>
       </div>
 
-      {showCompleteReservation && (
-        <Modal>
-          <CompleteReservation
-            bookingData={bookingData}
-            onClose={handleCloseCompleteReservation}
-            onSubmit={handleCompleteReservationSubmit}
-          />
-        </Modal>
-      )}
+      <Modal
+        isOpen={showCompleteReservation}
+        onClose={handleCloseCompleteReservation}
+      >
+        <CompleteReservation
+          bookingData={bookingData}
+          onClose={handleCloseCompleteReservation}
+          onSubmit={handleCompleteReservationSubmit}
+        />
+      </Modal>
 
-      {showBookingSummary && (
-        <Modal>
-          <BookingSummary
-            bookingData={bookingData}
-            onClose={handleCloseBookingSummary}
-            onConfirm={handleConfirmReservation}
-          />
-        </Modal>
-      )}
+      <Modal isOpen={showBookingSummary} onClose={handleCloseBookingSummary}>
+        <BookingSummary
+          bookingData={bookingData}
+          onClose={handleCloseBookingSummary}
+          onConfirm={handleConfirmReservation}
+        />
+      </Modal>
 
-      {showSoftReserveModal && (
-        <Modal>
-          <SoftReserveModal
-            bookingData={bookingData}
-            reservationResponse={reservationResponse}
-            onClose={handleCloseSoftReserveModal}
-          />
-        </Modal>
-      )}
+      <Modal
+        isOpen={showSoftReserveModal}
+        onClose={handleCloseSoftReserveModal}
+      >
+        <SoftReserveModal
+          bookingData={bookingData}
+          reservationResponse={reservationResponse}
+          onClose={handleCloseSoftReserveModal}
+        />
+      </Modal>
     </>
   );
 };
