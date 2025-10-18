@@ -6,6 +6,8 @@ import { CarTag } from "../CarTag";
 import CarGallery from "../CarGallery";
 import { TabList } from "../TabList";
 import { getCar } from "@/app/lib/cars";
+import { CarDetailsSkeleton } from "../skeleton/CarDetailsSkeleton";
+
 export default function CarDetails({ id }) {
   const {
     data: car,
@@ -16,16 +18,45 @@ export default function CarDetails({ id }) {
     queryFn: () => getCar(id),
   });
 
-  if (isLoading) return <p>Loading car...</p>;
-  if (error) return <h1>Error: {error.message}</h1>;
-  if (!car) return <h1>Car not found</h1>;
+  function capitalize(word) {
+    return word.charAt(0) + word.slice(1).toLowerCase();
+  }
+
+  if (isLoading) return <CarDetailsSkeleton />;
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold text-red-600 mb-2">
+            Error Loading Car
+          </h1>
+          <p className="text-gray-600">{error.message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!car) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <h1 className="text-2xl font-semibold text-gray-800 mb-2">
+            Car Not Found
+          </h1>
+          <p className="text-gray-600">
+            The car you're looking for doesn't exist.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className=" space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-3xl text-[#0A0A0A] font-normal mb-1">
-          {car.make}
-          <span>{car.model}</span>
+          {car.make} <span>{car.model}</span>
         </h1>
         <div className="flex gap-3 items-center mb-3">
           <div className="flex gap-1 items-center">
@@ -33,7 +64,7 @@ export default function CarDetails({ id }) {
             <p>{car.rating}</p>
             <p>({car.review} reviews)</p>
           </div>
-          <div className="flex gap-1 items-center ">
+          <div className="flex gap-1 items-center">
             <CiLocationOn fill="#717182" size={16} />
             <p>{car.city}</p>
           </div>
@@ -50,13 +81,13 @@ export default function CarDetails({ id }) {
         />
         <div className="mt-4 mb-4">
           <CarTag
-            seat={car.Seat}
-            transmission={car.setting}
-            flexFuel={car.flexFuel}
+            seat={car.seats}
+            transmission={capitalize(car.transmission)}
+            flexFuel={capitalize(car.fuel_type)}
             location={car.location}
           />
         </div>
-        <div>
+        <div className="mb-6">
           <TabList />
         </div>
       </div>
