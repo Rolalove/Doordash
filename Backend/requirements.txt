@@ -28,6 +28,7 @@ psycopg2-binary==2.9.10
 pycparser==2.23
 PyJWT==2.10.1
 python-decouple==3.8
+python-dotenv==1.1.1
 python-http-client==3.3.7
 PyYAML==6.0.3
 referencing==0.37.0
