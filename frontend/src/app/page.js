@@ -6,6 +6,7 @@ import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./components/carlisting/AvailableCars";
 
+
 export default function Page() {
   const [searchFilters, setSearchFilters] = useState(null);
   const handleSearch = (filters) => {
