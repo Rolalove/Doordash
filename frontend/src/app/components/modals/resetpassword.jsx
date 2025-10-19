@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { useState } from 'react';
 
 function ResetPasswordModal({ isOpen, onClose }) {
@@ -12,7 +12,7 @@ function ResetPasswordModal({ isOpen, onClose }) {
   const handleResetPassword = () => {
     setError('');
 
-    // Validation
+    
     if (!newPassword) {
       setError('Please enter a new password');
       return;
