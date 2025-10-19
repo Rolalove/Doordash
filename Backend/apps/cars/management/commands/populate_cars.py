@@ -9,28 +9,38 @@ class Command(BaseCommand):
     help = 'Populate database with car listings'
 
     def handle(self, *args, **options):
-        # Create or get the owner
+        # Try to find user by username or email
+        owner = None
         try:
             owner = User.objects.get(username='Automate7')
-            self.stdout.write(self.style.WARNING(f'User already exists: {owner.username}'))
-            # Update to superuser if not already
-            if not owner.is_superuser:
+            self.stdout.write(self.style.WARNING(f'Found user by username: {owner.username}'))
+        except User.DoesNotExist:
+            try:
+                owner = User.objects.get(email='automate7@example.com')
+                self.stdout.write(self.style.WARNING(f'Found user by email: {owner.username}'))
+            except User.DoesNotExist:
+                pass
+        
+        if owner:
+            # User exists, make sure they're a superuser
+            if not owner.is_superuser or not owner.is_staff:
                 owner.is_staff = True
                 owner.is_superuser = True
                 owner.save()
-                self.stdout.write(self.style.SUCCESS('Upgraded user to superuser'))
-        except User.DoesNotExist:
+                self.stdout.write(self.style.SUCCESS('✓ Upgraded user to superuser'))
+        else:
+            # Create new user
             owner = User.objects.create_user(
-                username='Automate37733',
+                username='Automate7',
                 email='automate7@example.com',
-                password='AutomateSecure2024@',  # Change this password!
+                password='AutomateSecure2024!',  # Change this password!
                 first_name='Automate',
                 last_name='Seven'
             )
             owner.is_staff = True
             owner.is_superuser = True
             owner.save()
-            self.stdout.write(self.style.SUCCESS(f'Created superuser: {owner.username}'))
+            self.stdout.write(self.style.SUCCESS(f'✓ Created superuser: {owner.username}'))
 
         # Car data
         cars_data = [
