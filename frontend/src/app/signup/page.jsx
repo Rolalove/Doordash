@@ -6,7 +6,8 @@ import {
   AiOutlineEyeInvisible,
 } from "react-icons/ai";
 import { IoMdArrowBack } from "react-icons/io";
-import { FaGoogle } from "react-icons/fa";
+import { registerUser } from "../lib/registerApi";
+import SucessNotification from "../Components/ui/SucessNotification";
 
 export default function Signup({ onClose }) {
   // text info
@@ -20,10 +21,7 @@ export default function Signup({ onClose }) {
 
   // multi step form logic
   const [currentStep, setCurrentStep] = useState(1);
-
-  const handleGoingBackForm = () => {
-    setCurrentStep((prev) => prev - 1);
-  };
+  const handleGoingBackForm = () => setCurrentStep((prev) => prev - 1);
 
   // form data for signup
   const [formData, setFormData] = useState({
@@ -31,6 +29,7 @@ export default function Signup({ onClose }) {
     surName: "",
     email: "",
     password: "",
+    passwordCheck: "",
     licenseNumber: "",
     licenseState: "",
     dob: "",
@@ -39,13 +38,57 @@ export default function Signup({ onClose }) {
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
 
-  // handle change for all inputs
+  // show toast notification
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  // handle input change + confirm password logic
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    // Password matching validation
+    if (name === "password" || name === "passwordCheck") {
+      if (
+        (name === "passwordCheck" && value !== formData.password) ||
+        (name === "password" && formData.passwordCheck && formData.passwordCheck !== value)
+      ) {
+        setErrors((prev) => ({ ...prev, password: "Passwords do not match" }));
+      } else {
+        setErrors((prev) => ({ ...prev, password: "" }));
+      }
+    }
   };
 
-  // form submit / next step
+  // form submit
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (formData.password !== formData.passwordCheck) {
+      setErrors((prev) => ({ ...prev, password: "Passwords do not match" }));
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setErrors((prev) => ({ ...prev, password: "Password must be at least 8 characters" }));
+      return;
+    }
+
+    try {
+      const result = await registerUser(formData);
+      setErrorMessage("");
+      setShowSuccess(true);
+    } catch (err) {
+      setErrorMessage(err.message);
+      setShowSuccess(true);
+    }
+  };
+
+  // next step
   const handleNextStep = (e) => {
     e.preventDefault();
     const stepErrors = {};
@@ -55,6 +98,11 @@ export default function Signup({ onClose }) {
       if (!formData.surName) stepErrors.surName = "Surname is required";
       if (!formData.email) stepErrors.email = "Email is required";
       if (!formData.password) stepErrors.password = "Password is required";
+      if (!formData.passwordCheck) stepErrors.passwordCheck = "Confirm your password";
+      if (formData.password !== formData.passwordCheck)
+        stepErrors.password = "Passwords do not match";
+      if (formData.password.length < 8)
+        stepErrors.password = "Password must be at least 8 characters";
     }
 
     if (Object.keys(stepErrors).length > 0) {
@@ -80,8 +128,17 @@ export default function Signup({ onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 grid place-items-center bg-[#00000080] z-50 px-4 ">
+    <div className="fixed inset-0 grid place-items-center bg-[#00000080] z-50 px-4">
       <div className="w-full max-w-sm rounded-lg shadow-lg p-6 bg-white">
+        {/* Success Notification */}
+        {showSuccess && (
+          <SucessNotification
+            message={errorMessage ? errorMessage : "Account created successfully 🎉"}
+            type={errorMessage ? "error" : "success"}
+            onClose={() => setShowSuccess(false)}
+          />
+        )}
+
         <div className="flex justify-between">
           <h2 className="text-2sm text-black font-semibold mb-6 text-center">
             {currentStep === 2 ? backanddriverinfo() : fromInfo.headOne}
@@ -108,9 +165,7 @@ export default function Signup({ onClose }) {
           <form className="grid gap-4" onSubmit={handleNextStep}>
             <div className="flex gap-4">
               <div>
-                <label className="text-sm text-black block mb-1">
-                  First Name
-                </label>
+                <label className="text-sm text-black block mb-1">First Name</label>
                 <input
                   required
                   name="firstName"
@@ -143,9 +198,7 @@ export default function Signup({ onClose }) {
             </div>
 
             <div>
-              <label className="text-sm text-black block mb-1">
-                Email Address
-              </label>
+              <label className="text-sm text-black block mb-1">Email Address</label>
               <input
                 required
                 name="email"
@@ -160,12 +213,13 @@ export default function Signup({ onClose }) {
               )}
             </div>
 
-            {/* Password */}
+            {/* ========================================================= Password begin========================================================== */}
             <div>
               <label className="text-sm font-bold text-black">
                 Create Password
               </label>
-              <div className="relative mt-1">
+              <div className="relative mt-1 grid gap-3">
+                {/* Password Input */}
                 <input
                   required
                   name="password"
@@ -173,8 +227,21 @@ export default function Signup({ onClose }) {
                   onChange={handleChange}
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
-                  className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none pr-10"
+                  className="w-full rounded-lg border text-1xl border-gray-300 text-black px-3 py-2 focus:border-black focus:ring-1 focus:ring-black outline-none pr-10"
                 />
+
+                {/* Confirm Password Input */}
+                <input
+                  required
+                  name="passwordCheck"
+                  value={formData.passwordCheck}
+                  onChange={handleChange}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Confirm your password"
+                  className="w-full rounded-lg border text-1xl border-gray-300 text-black px-3 py-2 focus:border-black focus:ring-1 focus:ring-black outline-none pr-10"
+                />
+
+                {/* Eye Icon */}
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -187,25 +254,38 @@ export default function Signup({ onClose }) {
                   )}
                 </button>
               </div>
+
+              {/* Error Message */}
               {errors.password && (
-                <p className="text-xs text-red-500">{errors.password}</p>
+                <p className="text-xs text-red-500 mt-1">{errors.password}</p>
               )}
             </div>
 
-            <p className="text-[#717182] text-xs ">8+ characters, 1 number</p>
+            <p className="text-[#717182] text-xs mt-1">8+ characters, 1 number</p>
 
             <button
               type="submit"
-              className="mt-4 w-full cursor-pointer bg-black text-white py-2 rounded-lg text-sm font-medium hover:bg-gray-900 transition"
+              disabled={
+                !formData.password ||
+                !formData.passwordCheck ||
+                errors.password ||
+                formData.password.length < 8
+              }
+              className={`mt-4 w-full cursor-pointer py-2 rounded-lg text-sm font-medium transition ${
+                errors.password || formData.password.length < 8
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-black text-white hover:bg-gray-900"
+              }`}
             >
               Continue
             </button>
+            {/* ========================================================= Password end========================================================== */}
           </form>
         )}
 
         {/* Step 2: Driver Information */}
         {currentStep === 2 && (
-          <form onSubmit={(e) => e.preventDefault()}>
+          <form onSubmit={handleSubmit}>
             <div>
               <label className="text-sm text-black block mb-1">
                 License Number
@@ -233,9 +313,7 @@ export default function Signup({ onClose }) {
             </div>
 
             <div>
-              <label className="text-sm text-black block mb-1">
-                Date of Birth
-              </label>
+              <label className="text-sm text-black block mb-1">Date of Birth</label>
               <input
                 name="dob"
                 value={formData.dob}
@@ -250,7 +328,7 @@ export default function Signup({ onClose }) {
                 type="submit"
                 className="mt-4 w-full cursor-pointer bg-black text-white py-2 rounded-lg text-sm font-medium hover:bg-gray-900 transition"
               >
-                Book your Automate
+                Sign Up
               </button>
               <button
                 type="button"
