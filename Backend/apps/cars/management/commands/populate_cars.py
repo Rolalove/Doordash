@@ -10,23 +10,27 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         # Create or get the owner
-        owner, created = User.objects.get_or_create(
-            username='Automate7',
-            defaults={
-                'email': 'automate7@example.com',
-                'first_name': 'Automate',
-                'last_name': 'Seven'
-            }
-        )
-        
-        if created:
-            owner.set_password('AutomateSecure2024!')  # Change this password!
-            owner.is_staff = True  # Can access admin
-            owner.is_superuser = True  # Has all permissions
-            owner.save()
-            self.stdout.write(self.style.SUCCESS(f'Created user: {owner.username}'))
-        else:
+        try:
+            owner = User.objects.get(username='Automate7')
             self.stdout.write(self.style.WARNING(f'User already exists: {owner.username}'))
+            # Update to superuser if not already
+            if not owner.is_superuser:
+                owner.is_staff = True
+                owner.is_superuser = True
+                owner.save()
+                self.stdout.write(self.style.SUCCESS('Upgraded user to superuser'))
+        except User.DoesNotExist:
+            owner = User.objects.create_user(
+                username='Automate37733',
+                email='automate7@example.com',
+                password='AutomateSecure2024@',  # Change this password!
+                first_name='Automate',
+                last_name='Seven'
+            )
+            owner.is_staff = True
+            owner.is_superuser = True
+            owner.save()
+            self.stdout.write(self.style.SUCCESS(f'Created superuser: {owner.username}'))
 
         # Car data
         cars_data = [
