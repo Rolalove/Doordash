@@ -34,7 +34,7 @@ INSTALLED_APPS = [
     'drf_spectacular',
     'apps.cars',
     'apps.reservations',
-    'apps.accounts',
+    'apps.accounts.apps.AccountsConfig',
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
 ]
