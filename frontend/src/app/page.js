@@ -4,7 +4,6 @@ import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./Components/carlisting/AvailableCars";
-import PaystackDummy from "./components/modals/PaystackDummy";
 export default function Page() {
   return (
     <main>
@@ -14,7 +13,7 @@ export default function Page() {
         <AvailableCars />
       </section>
       <FAQ />
-      <PaystackDummy />
+      
       <Footer />
     </main>
   );
