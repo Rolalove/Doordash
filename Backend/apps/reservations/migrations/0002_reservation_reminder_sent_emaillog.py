@@ -4,6 +4,52 @@ from django.db import migrations, models
 import django.db.models.deletion
 
 
+def add_field_if_not_exists(apps, schema_editor):
+    """Safely add reminder_sent field if it doesn't exist"""
+    from django.db import connection
+    
+    with connection.cursor() as cursor:
+        # Check if column exists
+        cursor.execute("""
+            SELECT column_name 
+            FROM information_schema.columns 
+            WHERE table_name='reservations_reservation' AND column_name='reminder_sent'
+        """)
+        
+        if not cursor.fetchone():
+            # Column doesn't exist, add it
+            cursor.execute("""
+                ALTER TABLE reservations_reservation 
+                ADD COLUMN reminder_sent BOOLEAN DEFAULT FALSE
+            """)
+
+
+def create_emaillog_if_not_exists(apps, schema_editor):
+    """Safely create EmailLog table if it doesn't exist"""
+    from django.db import connection
+    
+    with connection.cursor() as cursor:
+        # Check if table exists
+        cursor.execute("""
+            SELECT table_name 
+            FROM information_schema.tables 
+            WHERE table_name='reservations_emaillog'
+        """)
+        
+        if not cursor.fetchone():
+            # Table doesn't exist, create it
+            cursor.execute("""
+                CREATE TABLE reservations_emaillog (
+                    id BIGSERIAL PRIMARY KEY,
+                    email_type VARCHAR(50) NOT NULL,
+                    sent_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+                    success BOOLEAN DEFAULT TRUE,
+                    error_message TEXT,
+                    reservation_id BIGINT NOT NULL REFERENCES reservations_reservation(id) ON DELETE CASCADE
+                )
+            """)
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -11,20 +57,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='reservation',
-            name='reminder_sent',
-            field=models.BooleanField(default=False, help_text='Whether 2-hour countdown email was sent'),
-        ),
-        migrations.CreateModel(
-            name='EmailLog',
-            fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('email_type', models.CharField(max_length=50)),
-                ('sent_at', models.DateTimeField(auto_now_add=True)),
-                ('success', models.BooleanField(default=True)),
-                ('error_message', models.TextField(blank=True)),
-                ('reservation', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='reservations.reservation')),
-            ],
-        ),
+        migrations.RunPython(add_field_if_not_exists, migrations.RunPython.noop),
+        migrations.RunPython(create_emaillog_if_not_exists, migrations.RunPython.noop),
     ]
