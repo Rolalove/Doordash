@@ -3,7 +3,7 @@ import { GoPeople } from "react-icons/go";
 import { PiGasPump } from "react-icons/pi";
 import { IoSettingsOutline } from "react-icons/io5";
 
-export const CarTag = ({ seat, transmission, flexFuel, location }) => {
+export const CarTag = ({ seat, transmission, flexFuel, city }) => {
   return (
     <div>
       <div className="grid grid-cols-2 gap-4 lg:flex border border-[#0000001A] justify-between rounded-xl p-6">
@@ -47,7 +47,7 @@ export const CarTag = ({ seat, transmission, flexFuel, location }) => {
 
           <div className="flex flex-col min-w-0">
             <span className="text-sm text-[#717182]">Location</span>
-            <span className="text-base text-[#0A0A0A]">{location}</span>
+            <span className="text-base text-[#0A0A0A]">{city}</span>
           </div>
         </div>
       </div>

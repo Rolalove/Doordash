@@ -84,7 +84,7 @@ export default function CarDetails({ id }) {
             seat={car.seats}
             transmission={capitalize(car.transmission)}
             flexFuel={capitalize(car.fuel_type)}
-            location={car.location}
+            city={car.city}
           />
         </div>
         <div className="mb-6">
