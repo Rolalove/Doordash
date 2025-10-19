@@ -23,6 +23,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'id', 'user', 'address', 'city', 'state', 'country',
             'drivers_license_number', 'drivers_license_state',
             'drivers_license_expiry', 'drivers_license_verified',
+            'date_of_birth', 'has_complete_license_info'
         ]
         read_only_fields = ['id', 'user']
 
