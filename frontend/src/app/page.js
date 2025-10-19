@@ -5,6 +5,7 @@ import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./components/carlisting/AvailableCars";
+import RESETPASSWORD from "./components/modals/resetpassword";
 
 export default function Page() {
   const [searchFilters, setSearchFilters] = useState(null);
@@ -31,6 +32,7 @@ export default function Page() {
           }}
         />
       </section>
+      <RESETPASSWORD />
       <FAQ />
       <Footer />
     </main>
