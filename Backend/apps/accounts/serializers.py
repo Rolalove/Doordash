@@ -146,10 +146,18 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return instance
 
 
+# apps/accounts/serializers.py
+
+# apps/accounts/serializers.py
+
 class DriverInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ["drivers_license_number", "drivers_license_state", "date_of_birth"]
+        fields = [
+            "drivers_license_number", 
+            "drivers_license_state", 
+            "date_of_birth"
+        ]
 
     def validate_date_of_birth(self, value):
         if value:
@@ -157,15 +165,40 @@ class DriverInfoSerializer(serializers.ModelSerializer):
             age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
             if age < 18:
                 raise serializers.ValidationError("Driver must be at least 18 years old.")
+        else:
+            raise serializers.ValidationError("Date of birth is required.")
         return value
+
+    def validate_drivers_license_number(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Driver's license number is required.")
+        return value.strip()
+
+    def validate_drivers_license_state(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Driver's license state is required.")
+        return value.strip()
 
     def update(self, instance, validated_data):
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
+        
+        if all([
+            instance.drivers_license_number,
+            instance.drivers_license_state,
+            instance.date_of_birth,
+        ]):
+            instance.has_complete_license_info = True
+        else:
+            instance.has_complete_license_info = False
+        
         instance.save()
+        
+        if instance.has_complete_license_info:
+            instance.user.profile_completed = True
+            instance.user.save(update_fields=['profile_completed'])
+        
         return instance
-
-
 # ----------------------------
 # Saved Payment Methods
 # ----------------------------
