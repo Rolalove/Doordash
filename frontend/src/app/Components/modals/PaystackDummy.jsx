@@ -1,3 +1,4 @@
+"use client";
 import { useState } from 'react';
 import { X, CreditCard, Building2, CheckCircle } from 'lucide-react';
 
