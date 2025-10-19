@@ -33,7 +33,7 @@ class Car(models.Model):
     
     # Specifications
     color = models.CharField(max_length=30)
-    license_plate = models.CharField(max_length=20, unique=True)
+    license_plate = models.CharField(max_length=20, unique=True, null=True, blank=True)
     vin = models.CharField(max_length=17, unique=True, blank=True, null=True)
     seats = models.IntegerField(validators=[MinValueValidator(1)])
     transmission = models.CharField(
