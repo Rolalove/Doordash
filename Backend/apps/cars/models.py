@@ -141,6 +141,7 @@ def car_photo_upload_path(instance, filename):
     """Generate upload path for car photos"""
     return f'car_photos/{instance.car.id}/{filename}'
 
+from cloudinary.models import CloudinaryField
 
 class CarPhoto(models.Model):
     car = models.ForeignKey(
@@ -148,14 +149,11 @@ class CarPhoto(models.Model):
         on_delete=models.CASCADE,
         related_name='photos'
     )
-    image = models.ImageField(upload_to=car_photo_upload_path)
+    image = CloudinaryField('image')  # Use CloudinaryField instead of ImageField
     is_primary = models.BooleanField(default=False)
     caption = models.CharField(max_length=200, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
-    
-    class Meta:
-        ordering = ['-is_primary', '-uploaded_at']
-    
+
     def __str__(self):
         return f"Photo for {self.car}"
     

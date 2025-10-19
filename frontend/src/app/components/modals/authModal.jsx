@@ -3,7 +3,6 @@ import { useState } from "react";
 import Modal from "../ui/Modal";
 import Login from "@/app/login/page";
 import Signup from "@/app/signup/page";
-import { User } from "lucide-react";
 
 export default function AuthModalWrapper({ className, children }) {
   const [open, setOpen] = useState(false);
@@ -32,7 +31,10 @@ export default function AuthModalWrapper({ className, children }) {
             onSwitchToSignup={() => handleSwitchMode("signup")}
           />
         ) : (
-          <Signup onClose={() => setOpen(false)} />
+          <Signup
+            onClose={() => setOpen(false)}
+            onSwitchToSignin={() => handleSwitchMode("signin")}
+          />
         )}
       </Modal>
     </>

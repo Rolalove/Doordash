@@ -68,7 +68,7 @@ export const FilterBar = ({
         className={`
         fixed lg:static inset-y-0 left-0 z-50
         bg-white border-r border-[#0000001A] px-4 py-4 w-72 lg:w-48
-        transform transition-transform duration-300 ease-in-out
+        transform transition-transform duration-300 ease-in-out 
         ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         overflow-y-auto
       `}

@@ -6,6 +6,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db.models import Q
@@ -110,22 +111,34 @@ class ReservationViewSet(viewsets.ModelViewSet):
         """
         try:
             serializer = self.get_serializer(data=request.data)
+            
+            # ✅ Validation happens FIRST - raises ValidationError if invalid
             serializer.is_valid(raise_exception=True)
+            
+            # ✅ Only save if validation passed
             reservation = serializer.save()
 
-            # Send email with access token
-            ReservationNotificationService.send_guest_reservation_created(reservation)
+            # ✅ Send email with access token (non-critical, don't fail if this errors)
+            try:
+                ReservationNotificationService.send_guest_reservation_created(reservation)
+            except Exception as email_error:
+                logger.error(f"Failed to send email notification: {email_error}")
+                # Continue - email failure shouldn't break reservation creation
 
             return Response(
                 ReservationDetailSerializer(reservation).data,
                 status=status.HTTP_201_CREATED
             )
 
+        except ValidationError:
+            # ✅ Re-raise validation errors so DRF handles them properly (400 response)
+            raise
+        
         except Exception as exc:
-            # Log the full traceback to server logs
-            logger.exception("create_guest failed")
+            # ✅ Only catch unexpected server errors
+            logger.exception("Unexpected error in create_guest")
 
-            # Return helpful debug details (DEV only) so you can see the exact error in the browser/curl
+            # Return debug details for development
             return Response({
                 "error": "internal_server_error",
                 "exception_type": type(exc).__name__,

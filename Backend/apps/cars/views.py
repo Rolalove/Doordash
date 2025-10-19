@@ -275,25 +275,25 @@ class CarViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='upload-photos')
     def upload_photos(self, request, pk=None):
         """
-        Upload additional photos to a car
-        POST /api/cars/{id}/upload-photos/
+        Upload multiple photos to a car listing (Cloudinary).
+        Automatically sets the first uploaded photo as primary if none exist.
         """
         car = self.get_object()
         self.check_object_permissions(request, car)
 
         photos = request.FILES.getlist('photos')
         if not photos:
-            return Response(
-                {'error': 'No photos provided'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({'error': 'No photos provided'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check if any primary photo exists
+        has_primary = CarPhoto.objects.filter(car=car, is_primary=True).exists()
 
         created_photos = []
-        for photo in photos:
+        for idx, photo in enumerate(photos):
             car_photo = CarPhoto.objects.create(
                 car=car,
                 image=photo,
-                is_primary=False
+                is_primary=(not has_primary and idx == 0)  # Set first photo as primary if none exist
             )
             created_photos.append(CarPhotoSerializer(car_photo).data)
 

@@ -12,7 +12,7 @@ import SucessNotification from "../Components/ui/SucessNotification";
 export default function Signup({ onClose }) {
   // text info
   const fromInfo = {
-    firstInfo: "personal info",
+    firstInfo: "Personal info",
     secondInfo: "driver info",
     repOne: "Step 1 of 2",
     repTwo: "Step 2 of 2",
@@ -148,7 +148,7 @@ export default function Signup({ onClose }) {
           </div>
         </div>
 
-        <div className="flex justify-between text-sm text-[#404070] ">
+        <div className="flex justify-between text-sm text-[#404070] mb-2">
           <p>{currentStep === 2 ? fromInfo.repTwo : fromInfo.repOne}</p>
           <p>{currentStep === 2 ? fromInfo.secondInfo : fromInfo.firstInfo}</p>
         </div>
@@ -292,9 +292,10 @@ export default function Signup({ onClose }) {
               </label>
               <input
                 name="licenseNumber"
+                placeholder="AW123456789"
                 value={formData.licenseNumber}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none"
+                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none bg-[#F3F3F5]"
                 type="text"
               />
             </div>
@@ -306,8 +307,9 @@ export default function Signup({ onClose }) {
               <input
                 name="licenseState"
                 value={formData.licenseState}
+                placeholder="Lagos"
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none"
+                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none bg-[#F3F3F5]"
                 type="text"
               />
             </div>
@@ -318,7 +320,7 @@ export default function Signup({ onClose }) {
                 name="dob"
                 value={formData.dob}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none"
+                className="w-full rounded-lg border border-gray-300 text-black px-3 py-2 text-sm focus:border-black focus:ring-1 focus:ring-black outline-none bg-[#F3F3F5]"
                 type="date"
               />
             </div>
