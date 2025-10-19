@@ -190,11 +190,30 @@ class UserProfileViewSet(viewsets.GenericViewSet):
         profile = request.user.profile
         serializer = DriverInfoSerializer(profile, data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        updated_profile = serializer.save()
+        
+        # Manually ensure flags are set
+        has_complete = all([
+            updated_profile.drivers_license_number,
+            updated_profile.drivers_license_state,
+            updated_profile.date_of_birth,
+        ])
+        
+        updated_profile.has_complete_license_info = has_complete
+        updated_profile.save(update_fields=['has_complete_license_info'])
+        
+        # Update user's profile_completed flag
+        if has_complete:
+            request.user.profile_completed = True
+            request.user.save(update_fields=['profile_completed'])
+        
+        # Refresh the user object to get updated data
+        request.user.refresh_from_db()
+        
         return Response({
             "message": "Driver information saved. Profile completion status updated.",
-            "profile": UserProfileSerializer(profile).data,
-            "user": UserDetailSerializer(request.user).data
+            "profile": UserProfileSerializer(updated_profile, context={'request': request}).data,
+            "user": UserDetailSerializer(request.user, context={'request': request}).data
         })
 
     @action(detail=False, methods=["post"], url_path="upload-license")

@@ -23,12 +23,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'id', 'user', 'address', 'city', 'state', 'country',
             'drivers_license_number', 'drivers_license_state',
             'drivers_license_expiry', 'drivers_license_verified',
+            'date_of_birth', 'has_complete_license_info'
         ]
         read_only_fields = ['id', 'user']
 
     def get_address(self, obj):
         return f"{obj.address_line1 or ''} {obj.address_line2 or ''}".strip()
-
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
@@ -53,17 +53,38 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"password": "Passwords don't match."})
         return attrs
 
+    def validate_email(self, value):
+        """Ensure email is unique (case-insensitive)."""
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("A user with this email already exists.")
+        return value.lower()
+
     @transaction.atomic
     def create(self, validated_data):
         validated_data.pop("password_confirm")
         password = validated_data.pop("password")
-
-        # Auto-generate username from email
-        email = validated_data.get("email")
-        username = email.split("@")[0] + str(User.objects.count() + 1)
-        validated_data["username"] = username
-
-        user = User.objects.create_user(password=password, **validated_data)
+        
+        # Generate username from email
+        email = validated_data.get('email')
+        username = email.split('@')[0].lower()
+        
+        # Ensure username is unique
+        base_username = username
+        counter = 1
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+        
+        # Create the user with username
+        user = User.objects.create_user(
+            username=username,
+            email=validated_data.get('email'),
+            password=password,
+            first_name=validated_data.get('first_name', ''),
+            last_name=validated_data.get('last_name', ''),
+            phone_number=validated_data.get('phone_number', '')
+        )
+        
         return user
 
 
@@ -107,6 +128,7 @@ class UserDetailSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["email_verified", "date_joined", "last_login"]
 
+
 class UserUpdateSerializer(serializers.ModelSerializer):
     """
     Serializer for updating user details (profile updates).
@@ -125,26 +147,18 @@ class UserUpdateSerializer(serializers.ModelSerializer):
         return instance
 
 
-class UserProfileSerializer(serializers.ModelSerializer):
-    address = serializers.SerializerMethodField()
+# apps/accounts/serializers.py
 
-    class Meta:
-        model = UserProfile
-        fields = [
-            'id', 'user', 'address', 'city', 'state', 'country',
-            'drivers_license_number', 'drivers_license_state',
-            'drivers_license_expiry', 'drivers_license_verified',
-        ]
-
-    def get_address(self, obj):
-        return f"{obj.address_line1} {obj.address_line2}".strip()
-
-
+# apps/accounts/serializers.py
 
 class DriverInfoSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
-        fields = ["drivers_license_number", "drivers_license_state", "date_of_birth"]
+        fields = [
+            "drivers_license_number", 
+            "drivers_license_state", 
+            "date_of_birth"
+        ]
 
     def validate_date_of_birth(self, value):
         if value:
@@ -152,19 +166,40 @@ class DriverInfoSerializer(serializers.ModelSerializer):
             age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
             if age < 18:
                 raise serializers.ValidationError("Driver must be at least 18 years old.")
+        else:
+            raise serializers.ValidationError("Date of birth is required.")
         return value
+
+    def validate_drivers_license_number(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Driver's license number is required.")
+        return value.strip()
+
+    def validate_drivers_license_state(self, value):
+        if not value or not value.strip():
+            raise serializers.ValidationError("Driver's license state is required.")
+        return value.strip()
 
     def update(self, instance, validated_data):
         for attr, val in validated_data.items():
             setattr(instance, attr, val)
+        
+        if all([
+            instance.drivers_license_number,
+            instance.drivers_license_state,
+            instance.date_of_birth,
+        ]):
+            instance.has_complete_license_info = True
+        else:
+            instance.has_complete_license_info = False
+        
         instance.save()
-        try:
-            instance.mark_profile_completed()
-        except Exception:
-            pass
+        
+        if instance.has_complete_license_info:
+            instance.user.profile_completed = True
+            instance.user.save(update_fields=['profile_completed'])
+        
         return instance
-
-
 # ----------------------------
 # Saved Payment Methods
 # ----------------------------
