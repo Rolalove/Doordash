@@ -8,7 +8,6 @@ import Image from "next/image";
 
 export const CarCard = ({
   id,
-  name,
   make,
   model,
   rating,
