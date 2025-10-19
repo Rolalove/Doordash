@@ -22,7 +22,7 @@ const CarGallery = ({ images }) => {
             key={index}
             onClick={() => setActiveImage(image)}
             className={` rounded-lg overflow-hidden ${
-              activeImage === image ? "ring-2 ring-blue-500" : ""
+              activeImage === image ? "ring-2 ring-[#030213]" : ""
             }`}
           >
             <Image

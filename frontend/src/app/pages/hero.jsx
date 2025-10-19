@@ -35,8 +35,6 @@ export default function Hero({ onSearch }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    // Create search filters object
     const searchFilters = {
       carType: formData.carType,
       location: formData.location,

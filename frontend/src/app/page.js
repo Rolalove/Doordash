@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import Navbar from "./components/navbar";
 import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
@@ -8,6 +9,8 @@ import { AvailableCars } from "./Components/carlisting/AvailableCars";
 
 export default function Page() {
   const [searchFilters, setSearchFilters] = useState(null);
+  const searchParams = useSearchParams();
+
   const handleSearch = (filters) => {
     setSearchFilters(filters);
     setTimeout(() => {
@@ -18,6 +21,18 @@ export default function Page() {
     }, 100);
   };
 
+  useEffect(() => {
+    const scrollTo = searchParams.get("scrollTo");
+    if (scrollTo === "available-cars") {
+      setTimeout(() => {
+        const carsSection = document.getElementById("available-cars");
+        if (carsSection) {
+          carsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 300);
+    }
+  }, [searchParams]);
+
   return (
     <main>
       <Navbar />
@@ -26,7 +41,6 @@ export default function Page() {
         <AvailableCars
           initialSearchFilters={searchFilters}
           onClearFilters={() => {
-            console.log("🧹 Clearing filters");
             setSearchFilters(null);
           }}
         />

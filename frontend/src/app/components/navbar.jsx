@@ -1,19 +1,33 @@
 "use client";
 import Link from "next/link";
 import React, { useState } from "react";
-import { FaQuestionCircle } from "react-icons/fa";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getCurrentUser, logoutUser } from "../lib/loginUser";
 import MobileNav from "./mobileNav";
 import { User } from "lucide-react";
 import Image from "next/image";
 import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
-import { ChevronDownIcon, PencilIcon, TrashIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import AuthModalWrapper from "./modals/authModal";
 
 const Navbar = () => {
-  const [isLoggedin, setIsLoggedin] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+    retry: false,
+  });
+
+  const isLoggedin = !!user;
+
+  const handleLogout = () => {
+    logoutUser();
+    window.location.href = "/";
+  };
+
   const DesktopNavLinks = [
-    { name: "Reservations", href: "reservations" },
+    { name: "Reservations", href: "/reservations" },
     { name: "Locations", href: "about" },
   ];
 
@@ -40,9 +54,9 @@ const Navbar = () => {
             {isLoggedin ? (
               <div className="text-right">
                 <Menu>
-                  <MenuButton className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-1.5 text-sm/6 font-semibold text-black cursor-pointer shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline data-focus:outline-white">
+                  <MenuButton className="inline-flex items-center gap-2 rounded-md bg-white px-3 py-1.5 text-base font-normal text-[#0A0A0A] cursor-pointer shadow-inner shadow-white/10 focus:not-data-focus:outline-none data-focus:outline data-focus:outline-white whitespace-nowrap leading-none">
                     <User size={15} />
-                    Lanre
+                    {user?.name || user?.first_name || "GuestUser"}
                     <ChevronDownIcon className="size-4 fill-white/60" />
                   </MenuButton>
 
@@ -51,8 +65,8 @@ const Navbar = () => {
                     anchor="bottom end"
                     className="w-52 origin-top-right rounded-xl bg-white px-1 py-4 text-sm/6 text-black transition duration-100 ease-out [--anchor-gap:--spacing(1)] focus:outline-none data-closed:scale-95 data-closed:opacity-0"
                   >
-                    <MenuItem className="cursor-pointer ">
-                      <button className="group  flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200">
+                    <MenuItem className="cursor-pointer">
+                      <button className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200">
                         <Image
                           src="/icons/booking.svg"
                           alt="icon"
@@ -65,7 +79,7 @@ const Navbar = () => {
                     <MenuItem className="cursor-pointer">
                       <Link
                         href="editprofile"
-                        className="group  flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200"
+                        className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200"
                       >
                         <Image
                           src="/icons/userEdit.svg"
@@ -78,9 +92,9 @@ const Navbar = () => {
                     </MenuItem>
                     <hr className="text-slate-200" />
                     <MenuItem className="cursor-pointer">
-                      <Link
-                        href="editprofile"
-                        className="group  flex w-full items-center gap-2 text-[#D4183D] rounded-lg px-3 py-1.5 data-focus:bg-gray-200"
+                      <button
+                        onClick={handleLogout}
+                        className="group flex w-full items-center gap-2 text-[#D4183D] rounded-lg px-3 py-1.5 data-focus:bg-gray-200"
                       >
                         <Image
                           src="/icons/logout.svg"
@@ -89,7 +103,7 @@ const Navbar = () => {
                           height={17}
                         />
                         Logout
-                      </Link>
+                      </button>
                     </MenuItem>
                   </MenuItems>
                 </Menu>
