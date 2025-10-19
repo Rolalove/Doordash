@@ -9,38 +9,28 @@ class Command(BaseCommand):
     help = 'Populate database with car listings'
 
     def handle(self, *args, **options):
-        # Try to find user by username or email
+        # Try to find or create the car owner
         owner = None
         try:
-            owner = User.objects.get(username='Automate7')
-            self.stdout.write(self.style.WARNING(f'Found user by username: {owner.username}'))
+            owner = User.objects.get(username='CarOwnerAdmin')
+            self.stdout.write(self.style.WARNING(f'Found user: {owner.username}'))
         except User.DoesNotExist:
-            try:
-                owner = User.objects.get(email='automate7@example.com')
-                self.stdout.write(self.style.WARNING(f'Found user by email: {owner.username}'))
-            except User.DoesNotExist:
-                pass
-        
-        if owner:
-            # User exists, make sure they're a superuser
-            if not owner.is_superuser or not owner.is_staff:
-                owner.is_staff = True
-                owner.is_superuser = True
-                owner.save()
-                self.stdout.write(self.style.SUCCESS('✓ Upgraded user to superuser'))
-        else:
-            # Create new user
+            # Create new user with unique credentials
             owner = User.objects.create_user(
-                username='Automate7',
-                email='automate7@example.com',
-                password='AutomateSecure2024!',  # Change this password!
-                first_name='Automate',
-                last_name='Seven'
+                username='CarOwnerAdmin',
+                email='carowner@caprentals.com',
+                password='SecurePass2024!',  # Change this password!
+                first_name='Car',
+                last_name='Owner'
             )
+            self.stdout.write(self.style.SUCCESS(f'✓ Created user: {owner.username}'))
+        
+        # Make sure they're a superuser
+        if not owner.is_superuser or not owner.is_staff:
             owner.is_staff = True
             owner.is_superuser = True
             owner.save()
-            self.stdout.write(self.style.SUCCESS(f'✓ Created superuser: {owner.username}'))
+            self.stdout.write(self.style.SUCCESS('✓ Upgraded to superuser'))
 
         # Car data
         cars_data = [
