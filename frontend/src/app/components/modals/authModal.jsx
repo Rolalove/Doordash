@@ -23,7 +23,7 @@ export default function AuthModalWrapper({
   };
 
   return (
-    <>
+    <div>
       <button
         onClick={() => {
           setOpen(true);
@@ -49,6 +49,6 @@ export default function AuthModalWrapper({
           />
         )}
       </Modal>
-    </>
+    </div>
   );
 }
