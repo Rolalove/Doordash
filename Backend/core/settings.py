@@ -195,6 +195,12 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
+# Unfold Admin Configuration
+UNFOLD = {
+    "SITE_TITLE": "Automate Rentals",
+    "SITE_HEADER": "Automate Rentals Administration",
+    "SITE_URL": "/",
+}
 
 
 # Templates
@@ -250,11 +256,10 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Email Configuration (Gmail)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_TIMEOUT = 10
+EMAIL_PORT = 587
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "automate373@gmail.com")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = f"AutoMate <{os.getenv('EMAIL_HOST_USER', 'automate373@gmail.com')}>"
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
