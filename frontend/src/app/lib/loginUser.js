@@ -233,6 +233,58 @@ export const updateUserProfile = async (profileData) => {
   }
 };
 
+export const completeDriverInfo = async (driverData) => {
+  try {
+    const token = localStorage.getItem("accessToken");
+
+    if (!token) {
+      throw new Error("No access token");
+    }
+
+    console.log("Sending driver data:", driverData);
+
+    const response = await fetch(
+      `${API_BASE_URL}/accounts/profile/complete-driver-info/`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(driverData),
+      }
+    );
+
+    console.log("Driver info response status:", response.status);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.log("Driver info error response:", errorText);
+
+      let errorMessage = "Failed to save driver info";
+      try {
+        const errorData = JSON.parse(errorText);
+        console.log("Parsed error data:", errorData);
+        errorMessage =
+          errorData.message ||
+          errorData.error ||
+          errorData.detail ||
+          JSON.stringify(errorData);
+      } catch (e) {
+        errorMessage = errorText || `Server error: ${response.status}`;
+      }
+      throw new Error(errorMessage);
+    }
+
+    const data = await response.json();
+    console.log("Driver info saved successfully");
+    return data;
+  } catch (error) {
+    console.error("Error saving driver info:", error);
+    throw error;
+  }
+};
+
 export const isAuthenticated = () => {
   return !!localStorage.getItem("accessToken");
 };

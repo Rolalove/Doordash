@@ -170,10 +170,10 @@ const EditProfile = () => {
               disabled
               className="focus:ring-2 profile-input focus:ring-gray-400 bg-slate-100 py-1.5 outline-none pl-3 w-[98%] rounded opacity-60 cursor-not-allowed"
             />
-            <button className="p-3 border border-gray-200 flex gap-2 rounded items-center mt-3 cursor-pointer hover:bg-gray-200">
+            {/* <button className="p-3 border border-gray-200 flex gap-2 rounded items-center mt-3 cursor-pointer hover:bg-gray-200">
               <KeyRound size={15} />
               Change password
-            </button>
+            </button> */}
           </div>
         </div>
 

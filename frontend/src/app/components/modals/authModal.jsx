@@ -1,15 +1,25 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Modal from "../ui/Modal";
 import Login from "@/app/login/page";
 import Signup from "@/app/signup/page";
 
-export default function AuthModalWrapper({ className, children }) {
+export default function AuthModalWrapper({
+  className,
+  children,
+  defaultMode = "signin",
+  redirectTo,
+}) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [authMode, setAuthMode] = useState("signin"); // 'signin' or 'signup'
+  const [authMode, setAuthMode] = useState(defaultMode);
 
-  const handleSwitchMode = (mode) => {
-    setAuthMode(mode);
+  const handleSwitchMode = (mode) => setAuthMode(mode);
+
+  const handleAuthSuccess = () => {
+    setOpen(false);
+    router.push(redirectTo || "/payment");
   };
 
   return (
@@ -17,7 +27,7 @@ export default function AuthModalWrapper({ className, children }) {
       <button
         onClick={() => {
           setOpen(true);
-          setAuthMode("signin");
+          setAuthMode(defaultMode);
         }}
         className={className}
       >
@@ -29,11 +39,13 @@ export default function AuthModalWrapper({ className, children }) {
           <Login
             onClose={() => setOpen(false)}
             onSwitchToSignup={() => handleSwitchMode("signup")}
+            redirectTo={redirectTo || "/payment"}
           />
         ) : (
           <Signup
-            onClose={() => setOpen(false)}
+            onClose={handleAuthSuccess}
             onSwitchToSignin={() => handleSwitchMode("signin")}
+            redirectTo={redirectTo || "/payment"}
           />
         )}
       </Modal>
