@@ -95,11 +95,11 @@ export default function Login({ onClose, onSwitchToSignup }) {
                 "Login failed. Please try again."}
             </div>
           )}
-          <div className="flex justify-end">
+          {/* <div className="flex justify-end">
             <a href="#" className="text-sm text-black hover:underline">
               Forgot password?
             </a>
-          </div>
+          </div> */}
           <button
             type="submit"
             disabled={loginMutation.isPending}

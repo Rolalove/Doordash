@@ -1,15 +1,59 @@
 "use client";
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Calendar, AlertCircle, Clock } from "lucide-react";
 import { BackToListing } from "../components/ui/BackToListing";
 import ReservationFooter from "../components/reservation/ReservationFooter";
 import ReservationHelpLine from "../components/reservation/ReservationHelpLine";
 import NoReservations from "./NoReservation";
 import { useReservations } from "../lib/reservations";
+import { getCurrentUser } from "../lib/loginUser";
+import { getGuestReservations } from "../lib/guestReservations";
 import ConfirmedReservation from "../components/reservation/ConfirmReservations";
 
 const ReservationsPage = () => {
-  const { reservations, loading, error } = useReservations();
+  const [guestReservations, setGuestReservations] = useState([]);
+
+  // Get current user
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+    retry: false,
+  });
+
+  const isLoggedin = !!user;
+
+  // Get logged-in user reservations
+  const {
+    reservations: userReservations,
+    loading: userLoading,
+    error: userError,
+  } = useReservations();
+
+  // Load guest reservations on mount and set up interval
+  useEffect(() => {
+    const loadGuestReservations = () => {
+      const guests = getGuestReservations();
+      setGuestReservations(guests);
+    };
+
+    loadGuestReservations();
+
+    // Update every minute to refresh expiry times
+    const interval = setInterval(loadGuestReservations, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Combine reservations
+  const allReservations = isLoggedin
+    ? Array.isArray(userReservations)
+      ? userReservations
+      : []
+    : guestReservations;
+
+  const loading = isLoggedin ? userLoading : false;
+  const error = isLoggedin ? userError : null;
 
   if (loading) {
     return (
@@ -48,9 +92,7 @@ const ReservationsPage = () => {
     );
   }
 
-  const reservationsList = Array.isArray(reservations) ? reservations : [];
-
-  if (reservationsList.length === 0) {
+  if (allReservations.length === 0) {
     return (
       <div className="flex flex-col min-h-screen bg-white">
         <div className="px-4 py-4 border-b border-gray-200">
@@ -73,11 +115,20 @@ const ReservationsPage = () => {
 
       <div className="flex-1 px-4 py-6">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">
-            My Reservations
-          </h1>
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-2xl font-bold text-gray-900">
+              My Reservations
+            </h1>
+            {!isLoggedin && guestReservations.length > 0 && (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
+                <p className="text-xs text-yellow-700 font-medium">
+                  Guest Mode - Reservations expire in 48 hours
+                </p>
+              </div>
+            )}
+          </div>
           <div className="space-y-4">
-            {reservationsList.map((reservation) => (
+            {allReservations.map((reservation) => (
               <ReservationCard key={reservation.id} reservation={reservation} />
             ))}
           </div>
@@ -135,7 +186,14 @@ const SoftReservation = ({ reservation }) => {
                 {reservation.car_year} {reservation.car_make}{" "}
                 {reservation.car_model}
               </h3>
-              <p className="text-xs text-gray-500">Booking #{reservation.id}</p>
+              <p className="text-xs text-gray-500">
+                Booking #{reservation.id}
+                {reservation.is_guest && (
+                  <span className="ml-2 text-yellow-600 font-medium">
+                    (Guest)
+                  </span>
+                )}
+              </p>
             </div>
             <span
               className={`px-3 py-1 rounded-md text-xs font-semibold border self-start ${badgeColor}`}
@@ -185,7 +243,7 @@ const SoftReservation = ({ reservation }) => {
               <p className="text-xs text-gray-500 mb-0.5">Total Price</p>
               <div>
                 <span className="text-2xl font-bold text-gray-900">
-                  {reservation.total_price}
+                  ₦{reservation.total_price}
                 </span>
                 <span className="text-sm text-gray-500">
                   {" "}
@@ -274,7 +332,13 @@ const CancelledReservation = ({ reservation }) => {
           </div>
 
           <p className="text-sm text-gray-600">
-            Cancelled on {new Date(reservation.created_at).toLocaleDateString()}
+            {reservation.is_expired
+              ? `Expired on ${new Date(
+                  reservation.expires_at
+                ).toLocaleDateString()}`
+              : `Cancelled on ${new Date(
+                  reservation.created_at
+                ).toLocaleDateString()}`}
           </p>
         </div>
       </div>

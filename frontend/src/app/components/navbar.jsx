@@ -28,7 +28,7 @@ const Navbar = () => {
 
   const DesktopNavLinks = [
     { name: "Reservations", href: "/reservations" },
-    { name: "Locations", href: "about" },
+    // { name: "Locations", href: "about" },
   ];
 
   return (

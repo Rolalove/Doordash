@@ -19,7 +19,7 @@ export default function AuthModalWrapper({
 
   const handleAuthSuccess = () => {
     setOpen(false);
-    router.push(redirectTo || "/payment");
+    router.push(redirectTo || "/reservations");
   };
 
   return (
@@ -39,13 +39,13 @@ export default function AuthModalWrapper({
           <Login
             onClose={() => setOpen(false)}
             onSwitchToSignup={() => handleSwitchMode("signup")}
-            redirectTo={redirectTo || "/payment"}
+            redirectTo={redirectTo || "/reservations"}
           />
         ) : (
           <Signup
             onClose={handleAuthSuccess}
             onSwitchToSignin={() => handleSwitchMode("signin")}
-            redirectTo={redirectTo || "/payment"}
+            redirectTo={redirectTo || "/reservations"}
           />
         )}
       </Modal>

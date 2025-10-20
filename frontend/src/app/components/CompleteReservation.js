@@ -131,7 +131,7 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
           <AuthModalWrapper
             className="w-full"
             defaultMode="signup"
-            redirectTo={`/payment?car=${bookingData.id}`}
+            redirectTo={null}
           >
             <span className="block bg-gray-900 hover:bg-black text-white font-medium py-3 rounded-lg transition-colors text-sm text-center">
               Create Account
