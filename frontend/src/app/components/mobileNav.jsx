@@ -2,6 +2,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getCurrentUser, logoutUser } from "../lib/loginUser";
 import UserCard from "./userVerified";
 import Modal from "./ui/Modal";
 import Login from "../login/page";
@@ -10,27 +12,42 @@ import AuthModalWrapper from "./modals/authModal";
 const MobileNav = () => {
   const [open, setOpen] = useState(false);
   const [openModal, setOpenModal] = useState(false);
-  const [isAutheticated, setIsAutheticated] = useState(false);
+
+  // Fetch current user data
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+    retry: false,
+  });
+
+  const isAuthenticated = !!user;
+
+  const handleLogout = () => {
+    logoutUser();
+    window.location.href = "/";
+  };
+
   const GuestMobileNavLink = [
     { name: "Manage booking", href: "bookings", icon: "icons/booking.svg" },
-    { name: "Help", href: "help", icon: "icons/question.svg" },
+    { name: "Help", href: "#", icon: "icons/question.svg" },
   ];
   const MobileNavLinks = [
-    { name: "Our fleet", icon: "icons/fleet.svg", href: "fleet" },
-    { name: "Our offices", icon: "icons/office.svg", href: "link" },
-    { name: "English", icon: "icons/globe.svg", href: "link" },
+    { name: "Our fleet", icon: "icons/fleet.svg", href: "#" },
+    { name: "Our offices", icon: "icons/office.svg", href: "#" },
+    { name: "English", icon: "icons/globe.svg", href: "#" },
     {
       name: "Refer a friend",
       icon: "icons/refer.svg",
-      href: "link",
+      href: "#",
       bonus: "180",
     },
   ];
 
   const UserMobileNavLink = [
-    { name: "My bookings", icon: "icons/booking.svg", href: "bookings" },
-    { name: "Edit profile", icon: "icons/userEdit.svg", href: "editprofile" },
+    { name: "My bookings", icon: "icons/booking.svg", href: "/reservations" },
+    { name: "Edit profile", icon: "icons/userEdit.svg", href: "/editprofile" },
   ];
+
   return (
     <>
       <nav className="lg:hidden sticky top-0 z-50 bg-white p-4 text-black shadow-sm">
@@ -78,8 +95,19 @@ const MobileNav = () => {
         </div>
 
         {/* Login Section */}
-        {isAutheticated ? (
-          <UserCard />
+        {isAuthenticated ? (
+          <div className="bg-gray-50 rounded-lg p-4 mb-2">
+            <div className="flex items-center gap-2">
+              <div>
+                <p className="text-sm font-medium text-gray-900">
+                  {user?.name || user?.first_name || "Guest User"}
+                </p>
+                <Link href="/profile" className="text-xs text-gray-500">
+                  View profile
+                </Link>
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="bg-blue-50 rounded-lg p-4">
             <h3 className="text-sm font-medium text-blue-900 mb-1">
@@ -96,7 +124,7 @@ const MobileNav = () => {
         )}
 
         {/* Navigation Links */}
-        {isAutheticated ? (
+        {isAuthenticated ? (
           <div className=" space-y-4 mt-4">
             {UserMobileNavLink.map((link, index) => (
               <div className="flex items-center gap-3" key={index}>
@@ -142,11 +170,14 @@ const MobileNav = () => {
           ))}
         </div>
         <hr className="text-black/10 w-[15rem] mx-auto mt-7" />
-        {isAutheticated && (
-          <p className="text-start text-[#D4183D] flex items-center gap-3 pl-4 py-2">
+        {isAuthenticated && (
+          <button
+            onClick={handleLogout}
+            className="text-start text-[#D4183D] flex items-center gap-3 pl-4 py-2"
+          >
             <Image src="icons/logout.svg" alt="icon" width={17} height={17} />
             Logout
-          </p>
+          </button>
         )}
       </aside>
       {/* Login modal when login button is clicked */}

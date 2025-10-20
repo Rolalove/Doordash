@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getCar } from "@/app/lib/cars";
 import { getCurrentUser } from "@/app/lib/loginUser";
+import { saveGuestReservation } from "@/app/lib/guestReservations";
 import { Popover } from "@headlessui/react";
 import { format } from "date-fns";
 import Calendar from "./ui/Calendar";
@@ -84,11 +85,15 @@ const BookingPayment = ({ id }) => {
     const data = {
       car_id: id,
       car_name: `${car.make} ${car.model}`,
+      car_make: car.make,
+      car_model: car.model,
+      car_year: car.year || new Date().getFullYear(),
       start_date: format(pickupDate, "yyyy-MM-dd"),
       end_date: format(returnDate, "yyyy-MM-dd"),
       pickup_location: pickupLocation,
       pickup_time: pickupTime,
       total_price: totalPrice,
+      total_days: numberOfDays,
       number_of_days: numberOfDays,
       price_per_day: pricePerDay,
       first_name: user?.first_name || user?.name?.split(" ")[0] || "",
@@ -114,7 +119,14 @@ const BookingPayment = ({ id }) => {
   };
 
   const handleConfirmReservation = (response) => {
-    setReservationResponse(response);
+    // For guest users, save to memory
+    if (!isLoggedin) {
+      const guestReservation = saveGuestReservation(bookingData);
+      setReservationResponse(guestReservation);
+    } else {
+      setReservationResponse(response);
+    }
+
     setShowBookingSummary(false);
     setShowSoftReserveModal(true);
   };
@@ -127,6 +139,9 @@ const BookingPayment = ({ id }) => {
     setPickupTime("");
     setBookingData(null);
     setReservationResponse(null);
+
+    // Redirect to reservations page
+    router.push("/reservations");
   };
 
   return (

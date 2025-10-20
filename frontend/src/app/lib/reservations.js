@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getCurrentUser, refreshAccessToken } from "./loginUser";
 
 const API_BASE_URL = "https://cap-api-v1.onrender.com/api";
 
 export const useReservations = () => {
-  const router = useRouter();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -80,12 +78,6 @@ export const useReservations = () => {
   const isLoggedin = !!user;
   const loading = userLoading || reservationsLoading;
   const reservations = reservationsData || [];
-
-  useEffect(() => {
-    if (!userLoading && !isLoggedin) {
-      router.push("/");
-    }
-  }, [userLoading, isLoggedin, router]);
 
   return {
     reservations,

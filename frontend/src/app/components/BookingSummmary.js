@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { format } from "date-fns";
 import { createGuestReservation } from "../lib/reservation";
+import { TbCurrencyNaira } from "react-icons/tb";
 
 const BookingSummary = ({ bookingData, onClose, onConfirm }) => {
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -182,9 +183,10 @@ const BookingSummary = ({ bookingData, onClose, onConfirm }) => {
               Daily rate ({bookingData.number_of_days}{" "}
               {bookingData.number_of_days === 1 ? "day" : "days"})
             </span>
-            <span className="text-gray-900">
-              ${bookingData.total_price.toFixed(2)}
-            </span>
+            <div className="text-gray-900 flex items-center">
+              <TbCurrencyNaira size={18} />
+              {bookingData.total_price.toFixed(2)}
+            </div>
           </div>
 
           <div className="border-t border-gray-200 pt-2 mt-2">
@@ -192,9 +194,10 @@ const BookingSummary = ({ bookingData, onClose, onConfirm }) => {
               <span className="text-base font-semibold text-gray-900">
                 Total
               </span>
-              <span className="text-base font-semibold text-gray-900">
-                ${bookingData.total_price.toFixed(2)}
-              </span>
+              <div className="flex text-base font-semibold text-gray-900 items-center">
+                <TbCurrencyNaira size={18} />
+                {bookingData.total_price.toFixed(2)}
+              </div>
             </div>
           </div>
         </div>
