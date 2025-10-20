@@ -106,7 +106,6 @@ const ReservationCard = ({ reservation }) => {
   return <SoftReservation reservation={reservation} />;
 };
 
-/
 const SoftReservation = ({ reservation }) => {
   const statusColor = reservation.is_expired
     ? "bg-red-50 border-red-200"
@@ -212,7 +211,6 @@ const SoftReservation = ({ reservation }) => {
     </div>
   );
 };
-
 
 const CompletedReservation = ({ reservation }) => {
   return (
