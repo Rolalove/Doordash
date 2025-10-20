@@ -1,28 +1,13 @@
 "use client";
 import { useState } from "react";
 import { TbCurrencyNaira } from "react-icons/tb";
+import AuthModalWrapper from "./modals/authModal"; // adjust path
 
 const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
   const [firstName, setFirstName] = useState("");
   const [surname, setSurname] = useState("");
   const [email, setEmail] = useState("");
   const [subscribe, setSubscribe] = useState(true);
-
-  const handleCreateAccount = () => {
-    if (!firstName || !surname || !email) {
-      alert("Please fill in all required fields");
-      return;
-    }
-
-    const userData = {
-      firstName,
-      surname,
-      email,
-      subscribe,
-    };
-
-    onSubmit(userData);
-  };
 
   const handleSoftReservation = () => {
     if (!firstName || !surname || !email) {
@@ -63,6 +48,7 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
       </div>
 
       <div className="px-6 pb-6 space-y-5">
+        {/* Booking summary */}
         <div className="bg-[#ECECF0] rounded-lg p-4">
           <div className="flex items-center justify-between">
             <div>
@@ -81,11 +67,11 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
           </div>
         </div>
 
+        {/* User information */}
         <div>
           <h3 className="text-sm font-medium text-gray-900 mb-3">
             Your Information
           </h3>
-
           <div className="grid grid-cols-2 gap-3 mb-3">
             <div>
               <label className="block text-xs text-gray-700 mb-1.5">
@@ -112,7 +98,6 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
               />
             </div>
           </div>
-
           <div>
             <label className="block text-xs text-gray-700 mb-1.5">
               Email Address
@@ -140,43 +125,20 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
           </label>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h4 className="text-sm font-semibold text-blue-900 mb-2">
-            What happens next?
-          </h4>
-          <ul className="space-y-1.5 text-xs text-blue-800">
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
-              <span>
-                Your reservation will be held for 24 hours without payment
-              </span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
-              <span>
-                You&apos;ll receive a confirmation email with booking details
-              </span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
-              <span>
-                Create an account to manage your reservation and unlock benefits
-              </span>
-            </li>
-            <li className="flex items-start">
-              <span className="mr-2">•</span>
-              <span>Payment will be required 24 hours before pickup</span>
-            </li>
-          </ul>
-        </div>
-
+        {/* Actions */}
         <div className="space-y-3">
-          <button
-            onClick={handleCreateAccount}
-            className="w-full bg-gray-900 hover:bg-black text-white font-medium py-3 rounded-lg transition-colors text-sm"
+          {/* Signup/Login modal */}
+          <AuthModalWrapper
+            className="w-full"
+            defaultMode="signup"
+            redirectTo={`/payment?car=${bookingData.id}`}
           >
-            Create Account
-          </button>
+            <span className="block bg-gray-900 hover:bg-black text-white font-medium py-3 rounded-lg transition-colors text-sm text-center">
+              Create Account
+            </span>
+          </AuthModalWrapper>
+
+          {/* Soft reservation */}
           <button
             onClick={handleSoftReservation}
             className="w-full border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-3 rounded-lg transition-colors text-sm"
@@ -184,11 +146,6 @@ const CompleteReservation = ({ bookingData, onClose, onSubmit }) => {
             Create Soft Reservation
           </button>
         </div>
-
-        <p className="text-xs text-gray-500 text-center leading-relaxed">
-          By continuing, you agree to AutoMate&apos;s terms of service and
-          privacy policy
-        </p>
       </div>
     </div>
   );

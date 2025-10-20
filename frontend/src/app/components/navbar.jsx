@@ -66,7 +66,10 @@ const Navbar = () => {
                     className="w-52 origin-top-right rounded-xl bg-white px-1 py-4 text-sm/6 text-black transition duration-100 ease-out [--anchor-gap:--spacing(1)] focus:outline-none data-closed:scale-95 data-closed:opacity-0"
                   >
                     <MenuItem className="cursor-pointer">
-                      <button className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200">
+                      <Link
+                        href="/reservations"
+                        className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-gray-200"
+                      >
                         <Image
                           src="/icons/booking.svg"
                           alt="icon"
@@ -74,7 +77,7 @@ const Navbar = () => {
                           height={17}
                         />
                         My bookings
-                      </button>
+                      </Link>
                     </MenuItem>
                     <MenuItem className="cursor-pointer">
                       <Link

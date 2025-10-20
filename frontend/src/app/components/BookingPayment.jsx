@@ -1,18 +1,22 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { getCar } from "@/app/lib/cars";
+import { getCurrentUser } from "@/app/lib/loginUser";
 import { Popover } from "@headlessui/react";
 import { format } from "date-fns";
 import Calendar from "./ui/Calendar";
 import CompleteReservation from "./CompleteReservation";
 import BookingSummary from "./BookingSummmary";
 import SoftReserveModal from "./modals/softreserve.modal";
+import PaystackModal from "./modals/PaystackDummy";
 import Modal from "./ui/Modal";
 import { TbCurrencyNaira } from "react-icons/tb";
 import { BookingPaymentSkeleton } from "./skeleton/BookingPaymentSkeleton";
 
 const BookingPayment = ({ id }) => {
+  const router = useRouter();
   const [pickupDate, setPickupDate] = useState(null);
   const [returnDate, setReturnDate] = useState(null);
   const [pickupLocation, setPickupLocation] = useState("");
@@ -20,9 +24,20 @@ const BookingPayment = ({ id }) => {
   const [showCompleteReservation, setShowCompleteReservation] = useState(false);
   const [showBookingSummary, setShowBookingSummary] = useState(false);
   const [showSoftReserveModal, setShowSoftReserveModal] = useState(false);
+  const [showPaystackModal, setShowPaystackModal] = useState(false);
   const [bookingData, setBookingData] = useState(null);
   const [reservationResponse, setReservationResponse] = useState(null);
 
+  // get current user
+  const { data: user } = useQuery({
+    queryKey: ["currentUser"],
+    queryFn: getCurrentUser,
+    retry: false,
+  });
+
+  const isLoggedin = !!user;
+
+  // get car data
   const {
     data: car,
     isLoading,
@@ -32,11 +47,9 @@ const BookingPayment = ({ id }) => {
     queryFn: () => getCar(id),
   });
 
-  if (isLoading) {
-    return <BookingPaymentSkeleton />;
-  }
+  if (isLoading) return <BookingPaymentSkeleton />;
 
-  if (error) {
+  if (error)
     return (
       <div className="border border-[#E5E5E5] rounded-xl p-6 flex items-center justify-center">
         <div className="text-center">
@@ -47,7 +60,6 @@ const BookingPayment = ({ id }) => {
         </div>
       </div>
     );
-  }
 
   if (!car) return null;
 
@@ -79,28 +91,26 @@ const BookingPayment = ({ id }) => {
       total_price: totalPrice,
       number_of_days: numberOfDays,
       price_per_day: pricePerDay,
+      first_name: user?.first_name || user?.name?.split(" ")[0] || "",
+      last_name: user?.last_name || user?.name?.split(" ")[1] || "",
+      email: user?.email || "",
+      phone: user?.phone || "",
     };
 
     setBookingData(data);
-    setShowCompleteReservation(true);
-  };
 
-  const handleCloseCompleteReservation = () => {
-    setShowCompleteReservation(false);
+    if (isLoggedin) {
+      setShowPaystackModal(true);
+    } else {
+      setShowCompleteReservation(true);
+    }
   };
 
   const handleCompleteReservationSubmit = (userData) => {
-    const updatedBookingData = {
-      ...bookingData,
-      ...userData,
-    };
+    const updatedBookingData = { ...bookingData, ...userData };
     setBookingData(updatedBookingData);
     setShowCompleteReservation(false);
     setShowBookingSummary(true);
-  };
-
-  const handleCloseBookingSummary = () => {
-    setShowBookingSummary(false);
   };
 
   const handleConfirmReservation = (response) => {
@@ -124,15 +134,16 @@ const BookingPayment = ({ id }) => {
       <div className="border border-[#E5E5E5] rounded-xl">
         <div className="p-6 pb-4">
           <div className="flex items-baseline gap-1">
-            <div className="text-3xl font-bold text-gray-900 flex items-end">
+            <div className="text-3xl font-bold text-gray-900 flex">
               <TbCurrencyNaira size={30} className="flex-shrink-0" />
               <p>{pricePerDay}</p>
             </div>
-            <div className="text-gray-400 text-sm">/day</div>
+            <div className="text-gray-400 text-base">/day</div>
           </div>
         </div>
 
         <div className="px-6 pb-6 space-y-4">
+          {/* Pickup Location */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Pickup Location
@@ -166,7 +177,9 @@ const BookingPayment = ({ id }) => {
             </div>
           </div>
 
+          {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
+            {/* Pickup Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Pickup Date
@@ -221,6 +234,7 @@ const BookingPayment = ({ id }) => {
               </Popover>
             </div>
 
+            {/* Return Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Return Date
@@ -276,6 +290,7 @@ const BookingPayment = ({ id }) => {
             </div>
           </div>
 
+          {/* Pickup Time */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Pickup Time
@@ -300,6 +315,7 @@ const BookingPayment = ({ id }) => {
             </div>
           </div>
 
+          {/* Total Summary */}
           <div className="space-y-3 pt-2">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">
@@ -320,6 +336,7 @@ const BookingPayment = ({ id }) => {
             </div>
           </div>
 
+          {/* Book Button */}
           <div className="space-y-2 pt-2">
             <button
               onClick={handleBooking}
@@ -334,21 +351,25 @@ const BookingPayment = ({ id }) => {
         </div>
       </div>
 
+      {/* ===================== Modals ===================== */}
       <Modal
         isOpen={showCompleteReservation}
-        onClose={handleCloseCompleteReservation}
+        onClose={() => setShowCompleteReservation(false)}
       >
         <CompleteReservation
           bookingData={bookingData}
-          onClose={handleCloseCompleteReservation}
+          onClose={() => setShowCompleteReservation(false)}
           onSubmit={handleCompleteReservationSubmit}
         />
       </Modal>
 
-      <Modal isOpen={showBookingSummary} onClose={handleCloseBookingSummary}>
+      <Modal
+        isOpen={showBookingSummary}
+        onClose={() => setShowBookingSummary(false)}
+      >
         <BookingSummary
           bookingData={bookingData}
-          onClose={handleCloseBookingSummary}
+          onClose={() => setShowBookingSummary(false)}
           onConfirm={handleConfirmReservation}
         />
       </Modal>
@@ -363,6 +384,13 @@ const BookingPayment = ({ id }) => {
           onClose={handleCloseSoftReserveModal}
         />
       </Modal>
+
+      <PaystackModal
+        isOpen={showPaystackModal}
+        onClose={() => setShowPaystackModal(false)}
+        amount={totalPrice}
+        bookingData={bookingData}
+      />
     </>
   );
 };
