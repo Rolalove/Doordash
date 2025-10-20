@@ -15,7 +15,11 @@ const ReservationHelpLine = () => {
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <button className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap">
+            <a
+              href="tel:+2348028034447"
+              target="_blank"
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
+            >
               <svg
                 className="w-3.5 h-3.5"
                 fill="none"
@@ -30,8 +34,12 @@ const ReservationHelpLine = () => {
                 />
               </svg>
               Call Support
-            </button>
-            <button className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap">
+            </a>
+            <a
+              href="https://mail.google.com/mail/?view=cm&to=automate373@gmail.com&su=Automate%20support%20email&body=Your%20Message"
+              target="_blank"
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors whitespace-nowrap"
+            >
               <svg
                 className="w-3.5 h-3.5"
                 fill="none"
@@ -46,7 +54,7 @@ const ReservationHelpLine = () => {
                 />
               </svg>
               Email Us
-            </button>
+            </a>
           </div>
         </div>
       </div>
