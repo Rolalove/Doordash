@@ -114,6 +114,13 @@ const Navbar = () => {
                 Login
               </AuthModalWrapper>
             )}
+            <a
+              target="_blank"
+              href="https://cap-api-v1.onrender.com/admin/"
+              className="px-2 py-1 rounded-md border border-black/10 bg-white text-black cursor-pointer flex gap-2 items-center"
+            >
+              Admin
+            </a>
           </div>
         </div>
       </nav>
