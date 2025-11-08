@@ -8,6 +8,7 @@ import FAQ from "./components/FAQ";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./components/carlisting/AvailableCars";
 import Whychooseautomate from "./components/whyChooseAutomate";
+import SuccessStories from "./components/successStories";
 
 export default function PageContent() {
   const [searchFilters, setSearchFilters] = useState(null);
@@ -49,6 +50,7 @@ export default function PageContent() {
         />
       </section>
       <Whychooseautomate/>
+      <SuccessStories/>
       <FAQ />
       <Footer />
     </main>
