@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
-export default function Footer() {
+export default function Footer() {  
   return (
     <footer className={styles.footer}>
       <div className={styles.topSection}>

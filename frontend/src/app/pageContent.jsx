@@ -4,8 +4,11 @@ import { useSearchParams } from "next/navigation";
 import Navbar from "./components/navbar";
 import Hero from "./pages/hero";
 import FAQ from "./components/FAQ";
+// import FAQ from "./components/";
 import Footer from "./components/Footer";
 import { AvailableCars } from "./components/carlisting/AvailableCars";
+import Whychooseautomate from "./components/whyChooseAutomate";
+import SuccessStories from "./components/successStories";
 
 export default function PageContent() {
   const [searchFilters, setSearchFilters] = useState(null);
@@ -46,6 +49,8 @@ export default function PageContent() {
           }}
         />
       </section>
+      <Whychooseautomate/>
+      <SuccessStories/>
       <FAQ />
       <Footer />
     </main>
